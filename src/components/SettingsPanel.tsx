@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { useSettings, type TimerConfig } from '../store/settings'
+import { useSettings, type ScenePlace, type TimerConfig } from '../store/settings'
 
 // Every persisted store. Export/import moves all of them at once, so data
 // is never locked into one browser.
@@ -18,6 +18,42 @@ const DURATIONS: { key: keyof TimerConfig; label: string; hint: string }[] = [
   { key: 'longBreakMinutes', label: 'Long break', hint: 'Minutes after a full cycle' },
   { key: 'blocksPerLongBreak', label: 'Blocks per cycle', hint: 'Blocks before the long break' },
 ]
+
+const PLACES: { id: ScenePlace; label: string; hint: string }[] = [
+  { id: 'study', label: 'Study', hint: 'Writing at a desk by the window, lamp on, tea steaming.' },
+  { id: 'ramen', label: 'Ramen shop', hint: 'A warm counter bar, lanterns, a chef stirring the pot.' },
+]
+
+/** Which cozy scene fills the wallpaper. */
+function ScenePicker() {
+  const place = useSettings((s) => s.place)
+  const setPlace = useSettings((s) => s.setPlace)
+  return (
+    <fieldset className="scene-picker">
+      <legend>Scene</legend>
+      <p className="hint">
+        The bird comes along to both. Rain and Waves in the sound mixer change the view
+        through the window.
+      </p>
+      <div className="scene-options">
+        {PLACES.map((p) => (
+          <label key={p.id} className="scene-option" data-place={p.id}>
+            <input
+              type="radio"
+              name="scene-place"
+              value={p.id}
+              checked={place === p.id}
+              onChange={() => setPlace(p.id)}
+            />
+            <span className="scene-swatch" aria-hidden="true" />
+            <span className="scene-label">{p.label}</span>
+            <span className="scene-hint">{p.hint}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
 
 export function SettingsPanel() {
   const { calmMode, timerConfig, setCalmMode, setTimerConfig } = useSettings()
@@ -52,6 +88,8 @@ export function SettingsPanel() {
 
   return (
     <section className="settings" aria-label="Settings">
+      <ScenePicker />
+
       <div className="setting-row">
         <div>
           <label htmlFor="calm-mode">Calm Mode</label>
@@ -113,8 +151,6 @@ export function SettingsPanel() {
           />
         </div>
       </div>
-
-      <p className="section-intro">Bird model: &ldquo;Bird&rdquo; by Kelli Ray, CC-BY.</p>
     </section>
   )
 }

@@ -100,37 +100,37 @@ into an anxiety source, so they are banned here the same way the doom-scroll
 break option is.
 
 ### The living scene & lofi radio — coziness
-A three.js diorama at dusk. Materials are matte clay
-(`MeshStandardMaterial`, roughness 0.92, metalness 0; `scene/clay.ts`) with
-no pure white anywhere. Light is a dim indigo `HemisphereLight` plus one
-amber `PointLight` (`#ff9e44`, distance 15, decay 2) that casts soft shadows:
-it sits in the desk lamp indoors and travels with the bird at sea.
-`FogExp2` (`#1a1625`) wraps everything; 150 `Points` fireflies drift upward;
-an `UnrealBloomPass` (0.35 / 0.6 / 0.85) makes only the light sources glow.
-The bird is a small glTF model (`assets/bird.glb`, "Bird" by Kelli Ray,
-CC-BY) rigged in code: wings hung on shoulder pivots, body in a pose group.
-Scenery is generated from primitives and canvas-drawn textures, and the
-whole scene chunk is lazy-loaded so the app paints first.
+A hand-made pixel-art scene drawn on a 2D canvas at a low internal
+resolution (~140 art pixels tall in landscape, ~160 wide in portrait) and
+scaled up by a whole number with `image-rendering: pixelated`, so every
+pixel is the same crisp square. No three.js, no image assets: characters
+and props are text sprites (`scene/pixel/art.ts`, one character per pixel)
+compiled to canvases with an automatic one-pixel ink outline; everything
+else is integer rects, spans and scanline polygons (`scene/pixel/core.ts`).
+Motion is stepped at 24 fps for a hand-animated feel.
 
-- **Water.** One 80×80 plane displaced every frame by four summed Gerstner
-  waves. Vertices are coloured by elevation (navy troughs, ocean-blue
-  shoulders, cream foam on crests and around anything in the water), the
-  material is flat-shaded and slightly glossy (roughness 0.35, metalness
-  0.1) so facets catch the sunset, and boats take their height and tilt
-  from the same wave formula at their own position.
-- **Places.** `room` (nest on a desk by a rainy window), `sea`, and `storm`.
-  The sound mixer picks: Waves → sea, Waves + Rain → storm, otherwise room
-  (Rain alone just makes the window rain heavier). Room ↔ sea goes through
-  a short veil while the bird takes off or lands; sea ↔ storm is one
-  `storm` value blending sky, water, wave height, rain and lightning.
+- **Two places**, picked in Settings → Scene: the **study** (a girl in a
+  green hoodie and headphones, chin on her fist, writing under a big
+  window; red desk lamp, pothos, tea, books, radio, fairy lights) and the
+  **ramen shop** (a chef stirring steaming pots, paper lanterns, a waving
+  lucky cat, the girl lifting noodles at the counter). The bird comes
+  along to both, sitting on the window sill or the counter.
+- **The window is the weather.** The sound mixer picks the view outside:
+  city (default), rain (Rain), sea (Waves), storm (Waves + Rain) with
+  lightning. Rain beads slide down the glass; grey weather dims the room.
+- **The clock is the light.** Day, dusk and night pick sky, skyline and
+  water palettes, and a multiply tint over the room (the window holes are
+  left untouched). Warm lights — lamp, lanterns, candle, bulbs — are added
+  afterwards as stepped rings in `screen` mode.
+- **Changes dissolve** through a 4×4 Bayer order rather than cross-fading.
 - **Layout: wallpaper first.** `.backdrop` is always fixed full-screen.
   `WallpaperChrome` (`components/Wallpaper.tsx`) draws only a corner clock,
   a dock that hides after 3.5 s idle (shown while hovered, focused, or a
   sheet is open), and one non-modal sheet at a time (side sheet on wide
-  screens, bottom sheet on narrow ones). The scene is told where the bird
-  should appear (an anchor in screen fractions plus a pixel height): whole
-  composition in landscape, a bigger cropped bird in portrait, and shifted
-  into the free space when a side sheet is open.
+  screens, bottom sheet on narrow ones). Each place is a fixed-size set;
+  the layout centres it in landscape, centres on the characters in
+  portrait or beside an open side sheet, and grows the wall and window
+  upward on tall screens.
 - **Feeding** follows the field's rules: completed blocks earn seeds (3 per
   Pomodoro, ~1 per 10 Flowtime minutes, max 5), abandoned blocks earn none,
   and the bird has no hunger meter or sad state.
@@ -166,7 +166,7 @@ src/
   App.tsx               wallpaper + chrome
   styles.css            Phase 0 tokens, Calm Mode, reduced motion
   store/
-    settings.ts         calmMode, timerConfig, soundMix (persisted)
+    settings.ts         calmMode, timerConfig, soundMix, scene place (persisted)
     timer.ts            phase machine, timestamps, session log (persisted)
     tasks.ts            Eisenhower tasks, 10-per-quadrant cap (persisted)
     habits.ts           max-3 habits, freezes, local-tz streaks (persisted)
@@ -178,12 +178,15 @@ src/
     noise.ts            procedural noise engine + chime + bird chirp
     radio.ts            opt-in lofi radio stream with station fallback
   scene/
-    birdScene.ts        orchestrator: lights, fog, bloom, places, render loop
-    clay.ts             matte clay materials, shape + texture helpers
-    bird.ts             loads and rigs the bird model; floating hearts
-    room.ts             the cozy room
-    sea.ts              Gerstner water, sky, lighthouses, boats, storm blend
-    weather.ts          rain streaks and lightning
+    pixelScene.ts       render loop: scaling, lighting by hour, dissolves, lightning
+    pixel/core.ts       pixel primitives, ordered dither, colour mixing
+    pixel/sprite.ts     text sprites → canvases with auto ink outline
+    pixel/art.ts        the hand-drawn sprites (girl, bird, chef, cat, props)
+    pixel/outside.ts    window views: city, rain, sea, storm × day/dusk/night
+    pixel/bird.ts       the bird: hops, pecks seeds, hearts
+    pixel/props.ts      shared furniture, steam, notes, layout helper
+    pixel/study.ts      the study
+    pixel/ramen.ts      the ramen shop
     handle.ts           shared reference to the live scene
   components/
     TimerPanel.tsx      hybrid timer UI + 90-minute nudge

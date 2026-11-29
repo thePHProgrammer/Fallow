@@ -1,7 +1,7 @@
 # Fallow
 
 A calm, cozy, local-first focus app: a hybrid Pomodoro/Flowtime timer, a
-little 3D bird you feed with focus, lofi radio, procedural noise, restorative
+cozy pixel-art scene with a little bird you feed with focus, lofi radio, procedural noise, restorative
 breaks, an Eisenhower board, gentle habits, a private
 journal, and a field that grows as you focus.
 
@@ -14,25 +14,25 @@ Land left fallow recovers. So does attention.
 - **Procedural sound.** White, pink, and brown noise plus rain and ocean
   waves, all generated with the
   Web Audio API — no audio files, works offline.
-- **A living lo-fi diorama.** Drawn live with three.js: matte clay shapes
-  in deep twilight fog, one warm amber lamp casting soft shadows, 150
-  drifting fireflies, and a gentle bloom on everything that glows. A bird
-  sits in a nest on a desk by a rainy window — tea steaming, fairy lights
-  twinkling, a little radio that lights up when the lofi radio plays.
-- **The sound mixer changes the weather.** Turn on sound and raise Waves:
-  the bird flies out over a sunset sea of rolling waves with cream foam,
-  past lighthouses and fishing boats that ride the swell. Add Rain and it
-  becomes a storm — black skies, big waves, rain, lightning.
-  Rain alone keeps it home, with heavier rain on the window.
+- **A living pixel-art wallpaper.** Hand-drawn pixel art, animated live
+  on a canvas. Pick a scene in Settings: the **study** — a girl in a green
+  hoodie and headphones writing under a big window, desk lamp on, tea
+  steaming, fairy lights — or the **ramen shop** — paper lanterns, a chef
+  stirring steaming pots, a waving lucky cat, the girl lifting noodles at
+  the counter. A little bird keeps her company in both.
+- **The sound mixer changes the window.** With sound on, Rain brings rain
+  down the glass, Waves turns the view into the sea with a lighthouse and a
+  sailboat, and both together make a storm with lightning. The light
+  follows your clock: day, dusk, and a lamp-lit night.
 - **Feed the bird.** Each completed focus block earns seeds; feed them and
-  the bird pecks them up (or catches them mid-air), hearts float up, and
-  it chirps. It never gets hungry or leaves.
+  they drop onto the ledge, the bird hops over and pecks them up, a heart
+  floats up and it chirps. Tap the bird and it hops too. It never gets hungry or leaves.
 - **A live wallpaper.** The scene fills the whole screen — no tabs, no
   panels. Only a quiet clock sits in a corner (it becomes the countdown while
   a focus block runs). Move the mouse or tap and a small dock fades in:
   Focus, Sound, Board, Habits, Journal, Field, Settings, Fullscreen. Each
   opens one frosted sheet over the scene; Esc or × puts it away and the dock
-  fades out again. On phones the camera re-frames for a tall screen and
+  fades out again. On phones the scene re-frames around the characters and
   sheets slide up from the bottom. Fullscreen keeps the screen awake — made
   for a second monitor. Calm Mode and reduced motion hold the scene still.
 - **Lofi radio (opt-in).** Streams live lofi when you press play, picking a
@@ -57,7 +57,3 @@ Deploys as a static site (e.g. Vercel) with zero configuration.
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for the staged plan and the
 reasoning behind what was cut.
-
-## Credits
-
-Bird model: "Bird" by Kelli Ray (Google Poly), CC-BY.

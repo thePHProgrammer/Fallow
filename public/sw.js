@@ -1,6 +1,6 @@
 /* Offline support: cache-first with background refresh for same-origin
    assets; network-first for navigations with a cached fallback. */
-const CACHE = 'fallow-v1'
+const CACHE = 'fallow-v2'
 
 self.addEventListener('install', () => {
   self.skipWaiting()

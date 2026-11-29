@@ -13,6 +13,9 @@ const DEFAULT_MIX: Record<NoiseKind, number> = {
 
 const DEFAULT_RADIO_VOLUME = 0.35
 
+/** Where the wallpaper scene is set. */
+export type ScenePlace = 'study' | 'ramen'
+
 export interface TimerConfig {
   focusMinutes: number
   breakMinutes: number
@@ -27,10 +30,13 @@ interface SettingsState {
   soundMix: Record<NoiseKind, number>
   /** Lofi radio volume, 0..1. The radio itself never autoplays. */
   radioVolume: number
+  /** Which cozy scene fills the wallpaper. */
+  place: ScenePlace
   setCalmMode: (on: boolean) => void
   setTimerConfig: (patch: Partial<TimerConfig>) => void
   setNoiseLevel: (kind: NoiseKind, level: number) => void
   setRadioVolume: (level: number) => void
+  setPlace: (place: ScenePlace) => void
 }
 
 export const useSettings = create<SettingsState>()(
@@ -45,24 +51,28 @@ export const useSettings = create<SettingsState>()(
       },
       soundMix: DEFAULT_MIX,
       radioVolume: DEFAULT_RADIO_VOLUME,
+      place: 'study',
       setCalmMode: (on) => set({ calmMode: on }),
       setTimerConfig: (patch) =>
         set((s) => ({ timerConfig: { ...s.timerConfig, ...patch } })),
       setNoiseLevel: (kind, level) =>
         set((s) => ({ soundMix: { ...s.soundMix, [kind]: level } })),
       setRadioVolume: (level) => set({ radioVolume: level }),
+      setPlace: (place) => set({ place }),
     }),
     {
       name: 'fallow-settings',
-      version: 2,
+      version: 3,
       // v0 → v1: soundMix gained rain and waves; keep the user's levels and
       // default the new channels to silent. v1 → v2: radioVolume added.
+      // v2 → v3: scene place added (the study).
       migrate: (persisted) => {
         const s = persisted as SettingsState
         return {
           ...s,
           soundMix: { ...DEFAULT_MIX, ...(s?.soundMix ?? {}) },
           radioVolume: s?.radioVolume ?? DEFAULT_RADIO_VOLUME,
+          place: s?.place ?? 'study',
         }
       },
     },

@@ -1,13 +1,13 @@
-import type { BirdSceneHandle } from './birdScene'
+import type { PixelSceneHandle } from './pixelScene'
 
 /** The one live background scene, shared between the backdrop (which owns
- *  it) and the feeder button on the Focus tab. */
-let current: BirdSceneHandle | null = null
+ *  it) and the feeder button on the Focus sheet. */
+let current: PixelSceneHandle | null = null
 
-export function setScene(scene: BirdSceneHandle | null): void {
+export function setScene(scene: PixelSceneHandle | null): void {
   current = scene
 }
 
-export function getScene(): BirdSceneHandle | null {
+export function getScene(): PixelSceneHandle | null {
   return current
 }

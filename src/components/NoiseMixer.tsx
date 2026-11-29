@@ -132,9 +132,11 @@ export function NoiseMixer() {
       <p className="radio-status" aria-live="polite">
         {overWater
           ? soundMix.rain > WAVES_THRESHOLD
-            ? 'The bird is out in the storm.'
-            : 'The bird is out over the water. Add Rain for a storm.'
-          : 'Turn up Waves with sound on and the bird flies out to sea.'}
+            ? 'A storm rolls in off the sea outside the window.'
+            : 'The window looks out over the sea. Add Rain for a storm.'
+          : soundMix.rain > WAVES_THRESHOLD && playing
+            ? 'Rain on the window. Add Waves to see the sea.'
+            : 'With sound on, Rain and Waves change the view through the window.'}
       </p>
     </section>
   )
