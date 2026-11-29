@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 import { useTimer } from '../store/timer'
 import { useUi } from '../store/ui'
-import { useClock, useNow } from '../store/timerClock'
+import { useClock } from '../store/timerClock'
 import { noiseEngine } from '../audio/noise'
 
 /** Always mounted: drives phase transitions and the tab title from
- *  wall-clock time, whichever tab (or ambient mode) is showing. */
+ *  wall-clock time, whatever is (or isn't) open. When a focus block ends,
+ *  the Focus sheet opens so the break picker is seen. */
 export function TimerDriver() {
   const { now, clock, phase } = useClock()
   const endsAt = useTimer((s) => s.endsAt)
@@ -14,8 +15,10 @@ export function TimerDriver() {
     if (endsAt !== null && now >= endsAt) {
       const timer = useTimer.getState()
       noiseEngine.chime()
-      if (timer.phase === 'focus') timer.completeFocus()
-      else if (timer.phase === 'break') timer.endBreak()
+      if (timer.phase === 'focus') {
+        timer.completeFocus()
+        useUi.getState().setSheet('focus')
+      } else if (timer.phase === 'break') timer.endBreak()
     }
   }, [now, endsAt])
 
@@ -26,53 +29,10 @@ export function TimerDriver() {
   return null
 }
 
-export function AmbientButton() {
-  const setAmbient = useUi((u) => u.setAmbient)
-  const enter = () => {
-    setAmbient(true)
-    // Real fullscreen is a nicety (great on a second monitor); if the
-    // browser refuses, the scene still fills the window. On phones, turn to
-    // landscape where allowed — otherwise CSS rotates the scene instead.
-    const lock = () => {
-      const o = screen.orientation as ScreenOrientation & {
-        lock?: (orientation: string) => Promise<void>
-      }
-      o?.lock?.('landscape').catch(() => {})
-    }
-    const full = document.documentElement.requestFullscreen?.()
-    if (full) full.then(lock).catch(() => {})
-  }
-  return (
-    <button className="btn ambient-enter" onClick={enter}>
-      Fullscreen
-    </button>
-  )
-}
-
-/** Fullscreen: just the scene, a small clock, and a way back. Meant for
- *  leaving open on a second monitor (or a phone on its side). */
-export function AmbientOverlay() {
-  const setAmbient = useUi((u) => u.setAmbient)
-  const { clock, phaseLabel, phase } = useClock()
-  const wall = useNow(phase === 'idle', 10_000)
-
-  const exit = () => {
-    setAmbient(false)
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
-  }
-
+/** Keep the screen awake while `active`, where the browser supports it. */
+export function useWakeLock(active: boolean) {
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setAmbient(false)
-    }
-    // Leaving fullscreen (Esc is swallowed by the browser there) also exits.
-    const onFs = () => {
-      if (!document.fullscreenElement) setAmbient(false)
-    }
-    window.addEventListener('keydown', onKey)
-    document.addEventListener('fullscreenchange', onFs)
-
-    // Keep the screen awake while ambient mode is showing, where supported.
+    if (!active) return
     let lock: WakeLockSentinel | null = null
     let gone = false
     const acquire = () => {
@@ -86,33 +46,27 @@ export function AmbientOverlay() {
         .catch(() => {})
     }
     acquire()
+    // Wake locks drop when the tab is hidden; take it again on return.
     document.addEventListener('visibilitychange', acquire)
-
     return () => {
       gone = true
       void lock?.release()
-      window.removeEventListener('keydown', onKey)
-      document.removeEventListener('fullscreenchange', onFs)
       document.removeEventListener('visibilitychange', acquire)
     }
-  }, [setAmbient])
+  }, [active])
+}
 
-  const time =
-    phase === 'idle'
-      ? new Date(wall).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-      : clock
+/** Track browser fullscreen (it can also be left with Esc or F11). */
+export function useFullscreenSync() {
+  const setFullscreen = useUi((u) => u.setFullscreen)
+  useEffect(() => {
+    const sync = () => setFullscreen(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [setFullscreen])
+}
 
-  return (
-    <div className="ambient">
-      <div className="ambient-clock">
-        <p className="ambient-label">{phase === 'idle' ? 'Fallow' : phaseLabel}</p>
-        <p className="ambient-time" role="timer" aria-live="off">
-          {time}
-        </p>
-      </div>
-      <button className="btn ambient-exit" onClick={exit}>
-        Back to Fallow
-      </button>
-    </div>
-  )
+export function toggleFullscreen() {
+  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+  else void document.documentElement.requestFullscreen?.().catch(() => {})
 }

@@ -27,11 +27,14 @@ Land left fallow recovers. So does attention.
 - **Feed the bird.** Each completed focus block earns seeds; feed them and
   the bird pecks them up (or catches them mid-air), hearts float up, and
   it chirps. It never gets hungry or leaves.
-- **Landscape everywhere.** On wide screens the scene fills the window with
-  the app in a column on the left; on phones it is a landscape banner above
-  the app. **Fullscreen** hides the app and leaves the scene and a small
-  clock, screen-awake — made for a second monitor; on a phone it turns the
-  picture to landscape. Calm Mode and reduced motion hold it still.
+- **A live wallpaper.** The scene fills the whole screen — no tabs, no
+  panels. Only a quiet clock sits in a corner (it becomes the countdown while
+  a focus block runs). Move the mouse or tap and a small dock fades in:
+  Focus, Sound, Board, Habits, Journal, Field, Settings, Fullscreen. Each
+  opens one frosted sheet over the scene; Esc or × puts it away and the dock
+  fades out again. On phones the camera re-frames for a tall screen and
+  sheets slide up from the bottom. Fullscreen keeps the screen awake — made
+  for a second monitor. Calm Mode and reduced motion hold the scene still.
 - **Lofi radio (opt-in).** Streams live lofi when you press play, picking a
   working station from the public Radio Browser directory with fallbacks.
   The one feature that needs a connection; it never autoplays.

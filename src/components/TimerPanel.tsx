@@ -1,6 +1,5 @@
 import { useTimer } from '../store/timer'
 import { useClock } from '../store/timerClock'
-import { NoiseMixer } from './NoiseMixer'
 import { BreakPanel } from './BreakPanel'
 import { BirdFeeder } from './BirdScene'
 
@@ -9,7 +8,7 @@ const LONG_FOCUS_NUDGE_MS = 90 * 60_000
 export function TimerPanel() {
   const timer = useTimer()
   // Phase transitions and the tab title live in TimerDriver (App level), so
-  // the timer keeps working on every tab and in ambient mode.
+  // the timer keeps running with this sheet closed.
   const { elapsed, clock, phaseLabel } = useClock()
 
   const confirmAbandon = () => {
@@ -88,7 +87,6 @@ export function TimerPanel() {
         )}
       </div>
 
-      <NoiseMixer />
     </section>
   )
 }

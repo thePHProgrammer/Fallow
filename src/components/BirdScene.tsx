@@ -9,37 +9,31 @@ import type { Anchor, BirdSceneHandle, SceneMode } from '../scene/birdScene'
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
-/** The whole composition (mug … nest … lamp and books) is about this many
- *  bird-heights wide; used to fit it into the space available. */
-const SCENE_WIDTH_IN_BIRDS = 5.8
-
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-/** Where the bird should sit:
- *  - fullscreen, or the banner on narrow screens: centre stage, with the
- *    whole composition in view;
- *  - behind the app on wide screens: in the free space to the right of the
- *    content column. */
+/** Where the bird should sit. The scene always fills the screen.
+ *  - Landscape: centre stage, small enough that the whole composition shows.
+ *  - Portrait: the camera re-frames for a tall screen — a bigger bird, the
+ *    sides of the composition cropped, more wall/sky above and desk/water
+ *    below.
+ *  - A side sheet open on a wide screen: centred in the space left over. */
 function measureAnchor(stage: HTMLElement): Anchor {
   const w = stage.clientWidth
   const h = stage.clientHeight
-  const shell = document.querySelector<HTMLElement>('.shell')
-  const behindApp = getComputedStyle(stage).position === 'fixed' && shell && shell.offsetWidth > 0
-  const left = behindApp ? shell.getBoundingClientRect().right : 0
-  const free = w - left
-  const size = clamp(Math.min(h * 0.34, free / SCENE_WIDTH_IN_BIRDS), behindApp ? 130 : 40, 320)
-  // The room has more on the bird's right (lamp, books) than its left, so
-  // sit it a little left of centre.
-  const x = (left + free / 2 - size * 0.5) / w
-  return { x, y: 0.58, size }
+  const sheet = document.querySelector<HTMLElement>('.sheet')
+  const side = sheet && getComputedStyle(sheet).getPropertyValue('--side').trim() === '1'
+  const cover = side ? sheet.getBoundingClientRect().width : 0
+  const free = w - cover
+  if (h > w) return { x: 0.5, y: 0.6, size: clamp(Math.min(w * 0.42, h * 0.2), 80, 320) }
+  // The whole room is about 5.8 bird-heights wide.
+  const size = clamp(Math.min(h * 0.3, free / 5.8), 60, 340)
+  return { x: free / 2 / w, y: 0.58, size }
 }
 
 /** The living scene. three.js and the scene are loaded lazily so the app
- *  paints first; the canvas fades in once ready. Sits behind the app on
- *  wide screens, as a banner on narrow ones, and fills the screen in
- *  fullscreen mode (all CSS — see `.backdrop`). */
+ *  paints first; the canvas fades in once ready. */
 export function BirdBackdrop() {
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -50,7 +44,7 @@ export function BirdBackdrop() {
   const waves = useSettings((s) => s.soundMix.waves)
   const rain = useSettings((s) => s.soundMix.rain)
   const noiseOn = useUi((u) => u.noiseOn)
-  const ambient = useUi((u) => u.ambient)
+  const sheet = useUi((u) => u.sheet)
   const [ready, setReady] = useState(false)
   const [reduced, setReduced] = useState(prefersReducedMotion)
   const [radioOn, setRadioOn] = useState(radio.status === 'playing')
@@ -135,10 +129,10 @@ export function BirdBackdrop() {
       ro.disconnect()
       window.removeEventListener('resize', apply)
     }
-  }, [ambient, ready])
+  }, [sheet, ready])
 
   return (
-    <div className="backdrop" ref={stageRef} data-full={ambient} aria-hidden="true">
+    <div className="backdrop" ref={stageRef} aria-hidden="true">
       <canvas ref={canvasRef} className="backdrop-canvas" data-ready={ready} />
       <div className="backdrop-flash" ref={flashRef} />
       <div className="backdrop-veil" ref={veilRef} />

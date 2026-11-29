@@ -123,19 +123,20 @@ whole scene chunk is lazy-loaded so the app paints first.
   (Rain alone just makes the window rain heavier). Room ↔ sea goes through
   a short veil while the bird takes off or lands; sea ↔ storm is one
   `storm` value blending sky, water, wave height, rain and lightning.
-- **Layout.** One `.backdrop` element, three CSS states: fixed behind the
-  app on wide screens (the app is a left column), a 16:9 banner on narrow
-  screens, and full-screen in Fullscreen mode (rotated 90° in CSS on an
-  upright phone that cannot lock to landscape). The scene is told where the
-  bird should appear (an anchor in screen fractions plus a pixel height)
-  and frames it with camera distance and a view offset.
+- **Layout: wallpaper first.** `.backdrop` is always fixed full-screen.
+  `WallpaperChrome` (`components/Wallpaper.tsx`) draws only a corner clock,
+  a dock that hides after 3.5 s idle (shown while hovered, focused, or a
+  sheet is open), and one non-modal sheet at a time (side sheet on wide
+  screens, bottom sheet on narrow ones). The scene is told where the bird
+  should appear (an anchor in screen fractions plus a pixel height): whole
+  composition in landscape, a bigger cropped bird in portrait, and shifted
+  into the free space when a side sheet is open.
 - **Feeding** follows the field's rules: completed blocks earn seeds (3 per
   Pomodoro, ~1 per 10 Flowtime minutes, max 5), abandoned blocks earn none,
   and the bird has no hunger meter or sad state.
-- **Fullscreen mode** hides the shell (kept mounted), shows a corner clock,
-  requests fullscreen, landscape and a screen wake lock. Timer phase
-  transitions live in an always-mounted `TimerDriver`, so they fire on any
-  tab.
+- **Fullscreen** (dock button) toggles browser fullscreen with a screen
+  wake lock. Timer phase transitions live in an always-mounted
+  `TimerDriver`; when a block ends it opens the Focus sheet for the break.
 - Calm Mode / reduced motion render single still frames in any place.
 
 The lofi radio is the one deliberate exception to "works offline": an
@@ -162,7 +163,7 @@ journal ever needs client-side encryption).
 ```
 src/
   main.tsx              entry
-  App.tsx               shell + tab navigation
+  App.tsx               wallpaper + chrome
   styles.css            Phase 0 tokens, Calm Mode, reduced motion
   store/
     settings.ts         calmMode, timerConfig, soundMix (persisted)
@@ -171,7 +172,7 @@ src/
     habits.ts           max-3 habits, freezes, local-tz streaks (persisted)
     journal.ts          entries + autosaved draft (persisted, local-only)
     bird.ts             seeds earned by focus, lifetime feedings (persisted)
-    ui.ts               session-only: mixer on/off, fullscreen mode
+    ui.ts               session-only: mixer on/off, open sheet, fullscreen
     timerClock.ts       clock formatting + display hooks
   audio/
     noise.ts            procedural noise engine + chime + bird chirp
@@ -186,8 +187,9 @@ src/
     handle.ts           shared reference to the live scene
   components/
     TimerPanel.tsx      hybrid timer UI + 90-minute nudge
+    Wallpaper.tsx       corner clock, idle dock, sheets
     BirdScene.tsx       the scene's stage (lazy-loads it) + feed button
-    AmbientMode.tsx     fullscreen overlay, wake lock, always-on TimerDriver
+    AmbientMode.tsx     TimerDriver, wake lock, fullscreen helpers
     BreakPanel.tsx      restorative break activities (Phase 2)
     BoardPanel.tsx      Eisenhower board, dnd-kit drag between quadrants
     HabitsPanel.tsx     gentle habit cards, one-tap logging
