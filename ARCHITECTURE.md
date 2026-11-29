@@ -99,6 +99,51 @@ Loss-framed mechanics (dying streaks, wilting plants) convert a focus tool
 into an anxiety source, so they are banned here the same way the doom-scroll
 break option is.
 
+### The living scene & lofi radio — coziness
+A three.js diorama at dusk. Materials are matte clay
+(`MeshStandardMaterial`, roughness 0.92, metalness 0; `scene/clay.ts`) with
+no pure white anywhere. Light is a dim indigo `HemisphereLight` plus one
+amber `PointLight` (`#ff9e44`, distance 15, decay 2) that casts soft shadows:
+it sits in the desk lamp indoors and travels with the bird at sea.
+`FogExp2` (`#1a1625`) wraps everything; 150 `Points` fireflies drift upward;
+an `UnrealBloomPass` (0.35 / 0.6 / 0.85) makes only the light sources glow.
+The bird is a small glTF model (`assets/bird.glb`, "Bird" by Kelli Ray,
+CC-BY) rigged in code: wings hung on shoulder pivots, body in a pose group.
+Scenery is generated from primitives and canvas-drawn textures, and the
+whole scene chunk is lazy-loaded so the app paints first.
+
+- **Water.** One 80×80 plane displaced every frame by four summed Gerstner
+  waves. Vertices are coloured by elevation (navy troughs, ocean-blue
+  shoulders, cream foam on crests and around anything in the water), the
+  material is flat-shaded and slightly glossy (roughness 0.35, metalness
+  0.1) so facets catch the sunset, and boats take their height and tilt
+  from the same wave formula at their own position.
+- **Places.** `room` (nest on a desk by a rainy window), `sea`, and `storm`.
+  The sound mixer picks: Waves → sea, Waves + Rain → storm, otherwise room
+  (Rain alone just makes the window rain heavier). Room ↔ sea goes through
+  a short veil while the bird takes off or lands; sea ↔ storm is one
+  `storm` value blending sky, water, wave height, rain and lightning.
+- **Layout: wallpaper first.** `.backdrop` is always fixed full-screen.
+  `WallpaperChrome` (`components/Wallpaper.tsx`) draws only a corner clock,
+  a dock that hides after 3.5 s idle (shown while hovered, focused, or a
+  sheet is open), and one non-modal sheet at a time (side sheet on wide
+  screens, bottom sheet on narrow ones). The scene is told where the bird
+  should appear (an anchor in screen fractions plus a pixel height): whole
+  composition in landscape, a bigger cropped bird in portrait, and shifted
+  into the free space when a side sheet is open.
+- **Feeding** follows the field's rules: completed blocks earn seeds (3 per
+  Pomodoro, ~1 per 10 Flowtime minutes, max 5), abandoned blocks earn none,
+  and the bird has no hunger meter or sad state.
+- **Fullscreen** (dock button) toggles browser fullscreen with a screen
+  wake lock. Timer phase transitions live in an always-mounted
+  `TimerDriver`; when a block ends it opens the Focus sheet for the break.
+- Calm Mode / reduced motion render single still frames in any place.
+
+The lofi radio is the one deliberate exception to "works offline": an
+opt-in `<audio>` stream that never autoplays and is never cached. Stations
+come from the Radio Browser directory at play time (stream URLs rot) with
+hard-coded fallbacks; each failure moves to the next station exactly once.
+
 ## Data model
 
 ```
@@ -107,6 +152,7 @@ task:     { id, title, quadrant: I|II|III|IV, context, trigger, done, createdAt 
 habit:    { id, name, trigger, freezes, log: [dates], createdAt }   // max 3 active
 session:  { id, mode, start, end, taskId? }                          // light, optional
 journal:  { id, createdAt, feelings, thoughts }                      // local/encrypted
+bird:     { seeds, fed, lastFedAt }                                  // growth-only
 ```
 
 All of it persists via Zustand `persist` (localStorage now; IndexedDB if the
@@ -117,7 +163,7 @@ journal ever needs client-side encryption).
 ```
 src/
   main.tsx              entry
-  App.tsx               shell + tab navigation
+  App.tsx               wallpaper + chrome
   styles.css            Phase 0 tokens, Calm Mode, reduced motion
   store/
     settings.ts         calmMode, timerConfig, soundMix (persisted)
@@ -125,16 +171,31 @@ src/
     tasks.ts            Eisenhower tasks, 10-per-quadrant cap (persisted)
     habits.ts           max-3 habits, freezes, local-tz streaks (persisted)
     journal.ts          entries + autosaved draft (persisted, local-only)
+    bird.ts             seeds earned by focus, lifetime feedings (persisted)
+    ui.ts               session-only: mixer on/off, open sheet, fullscreen
+    timerClock.ts       clock formatting + display hooks
   audio/
-    noise.ts            procedural white/pink/brown engine + chime
+    noise.ts            procedural noise engine + chime + bird chirp
+    radio.ts            opt-in lofi radio stream with station fallback
+  scene/
+    birdScene.ts        orchestrator: lights, fog, bloom, places, render loop
+    clay.ts             matte clay materials, shape + texture helpers
+    bird.ts             loads and rigs the bird model; floating hearts
+    room.ts             the cozy room
+    sea.ts              Gerstner water, sky, lighthouses, boats, storm blend
+    weather.ts          rain streaks and lightning
+    handle.ts           shared reference to the live scene
   components/
     TimerPanel.tsx      hybrid timer UI + 90-minute nudge
+    Wallpaper.tsx       corner clock, idle dock, sheets
+    BirdScene.tsx       the scene's stage (lazy-loads it) + feed button
+    AmbientMode.tsx     TimerDriver, wake lock, fullscreen helpers
     BreakPanel.tsx      restorative break activities (Phase 2)
     BoardPanel.tsx      Eisenhower board, dnd-kit drag between quadrants
     HabitsPanel.tsx     gentle habit cards, one-tap logging
     JournalPanel.tsx    two-prompt editor, plain-text export
     FieldPanel.tsx      growth-only field of completed blocks
-    NoiseMixer.tsx      per-colour gain sliders
+    NoiseMixer.tsx      lofi radio controls + per-colour gain sliders
     SettingsPanel.tsx   Calm Mode + durations + JSON export/import
 public/
   manifest.webmanifest  PWA install metadata

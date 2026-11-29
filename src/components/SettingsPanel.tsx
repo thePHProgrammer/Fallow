@@ -9,6 +9,7 @@ const STORE_KEYS = [
   'fallow-tasks',
   'fallow-habits',
   'fallow-journal',
+  'fallow-bird',
 ]
 
 const DURATIONS: { key: keyof TimerConfig; label: string; hint: string }[] = [
@@ -112,6 +113,8 @@ export function SettingsPanel() {
           />
         </div>
       </div>
+
+      <p className="section-intro">Bird model: &ldquo;Bird&rdquo; by Kelli Ray, CC-BY.</p>
     </section>
   )
 }
