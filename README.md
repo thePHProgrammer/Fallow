@@ -1,7 +1,7 @@
 # Fallow
 
 A calm, cozy, local-first focus app: a hybrid Pomodoro/Flowtime timer, a
-cozy pixel-art scene with a little bird you feed with focus, lofi radio, procedural noise, restorative
+cozy 3D lofi room with a little bird you feed with focus, lofi radio, procedural noise, restorative
 breaks, an Eisenhower board, gentle habits, a private
 journal, and a field that grows as you focus.
 
@@ -14,12 +14,16 @@ Land left fallow recovers. So does attention.
 - **Procedural sound.** White, pink, and brown noise plus rain and ocean
   waves, all generated with the
   Web Audio API — no audio files, works offline.
-- **A living pixel-art wallpaper.** Hand-drawn pixel art, animated live
-  on a canvas. Pick a scene in Settings: the **study** — a girl in a green
-  hoodie and headphones writing under a big window, desk lamp on, tea
-  steaming, fairy lights — or the **ramen shop** — paper lanterns, a chef
-  stirring steaming pots, a waving lucky cat, the girl lifting noodles at
-  the counter. A little bird keeps her company in both.
+- **A cozy lofi 3D wallpaper.** A little cut-away room floating on a soft
+  gradient, seen from above at an isometric angle, drawn live with
+  three.js: toon-shaded low-poly furniture, a warm lamp against a cool
+  window, soft shadows, gentle bloom, dust in the light, film grain. Pick a
+  scene in Settings: the **study** — a girl in a green hoodie and
+  headphones writing at a kotatsu under the window, mushroom lamp glowing,
+  tea steaming, fairy lights, bookshelf and bed — or the **ramen shop** —
+  red paper lanterns, a chef stirring a steaming pot, a waving lucky cat,
+  the girl slurping noodles at the counter. A little bird keeps her company
+  in both.
 - **The sound mixer changes the window.** With sound on, Rain brings rain
   down the glass, Waves turns the view into the sea with a lighthouse and a
   sailboat, and both together make a storm with lightning. The light

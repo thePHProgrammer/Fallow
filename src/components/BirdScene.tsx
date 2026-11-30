@@ -5,7 +5,7 @@ import { useUi, WAVES_THRESHOLD } from '../store/ui'
 import { noiseEngine } from '../audio/noise'
 import { radio } from '../audio/radio'
 import { getScene, setScene } from '../scene/handle'
-import type { PixelSceneHandle } from '../scene/pixelScene'
+import type { CozySceneHandle } from '../scene/cozyScene'
 import type { View } from '../scene/pixel/outside'
 
 function prefersReducedMotion(): boolean {
@@ -21,12 +21,12 @@ function measureFocus(stage: HTMLElement): number {
   return (w - cover) / 2 / w
 }
 
-/** The living pixel-art scene. Loaded lazily so the app paints first. */
+/** The living 3D lofi scene. Loaded lazily so the app paints first. */
 export function BirdBackdrop() {
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const flashRef = useRef<HTMLDivElement>(null)
-  const sceneRef = useRef<PixelSceneHandle | null>(null)
+  const sceneRef = useRef<CozySceneHandle | null>(null)
   const calmMode = useSettings((s) => s.calmMode)
   const place = useSettings((s) => s.place)
   const waves = useSettings((s) => s.soundMix.waves)
@@ -55,11 +55,11 @@ export function BirdBackdrop() {
 
   useEffect(() => {
     let cancelled = false
-    import('../scene/pixelScene')
-      .then(({ createPixelScene }) => {
+    import('../scene/cozyScene')
+      .then(({ createCozyScene }) => {
         if (cancelled || !canvasRef.current) return
         const now = latest.current
-        const scene = createPixelScene(canvasRef.current, {
+        const scene = createCozyScene(canvasRef.current, {
           ...now,
           onChirp: () => noiseEngine.chirp(),
           onFlash: (v) => {

@@ -20,8 +20,8 @@ const DURATIONS: { key: keyof TimerConfig; label: string; hint: string }[] = [
 ]
 
 const PLACES: { id: ScenePlace; label: string; hint: string }[] = [
-  { id: 'study', label: 'Study', hint: 'Writing at a desk by the window, lamp on, tea steaming.' },
-  { id: 'ramen', label: 'Ramen shop', hint: 'A warm counter bar, lanterns, a chef stirring the pot.' },
+  { id: 'study', label: 'Study', hint: 'A cosy bedroom: writing at a kotatsu by the window, lamp glowing, tea steaming.' },
+  { id: 'ramen', label: 'Ramen shop', hint: 'A little counter bar: red lanterns, a chef stirring the pot, a lucky cat.' },
 ]
 
 /** Which cozy scene fills the wallpaper. */

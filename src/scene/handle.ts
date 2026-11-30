@@ -1,13 +1,13 @@
-import type { PixelSceneHandle } from './pixelScene'
+import type { CozySceneHandle } from './cozyScene'
 
 /** The one live background scene, shared between the backdrop (which owns
  *  it) and the feeder button on the Focus sheet. */
-let current: PixelSceneHandle | null = null
+let current: CozySceneHandle | null = null
 
-export function setScene(scene: PixelSceneHandle | null): void {
+export function setScene(scene: CozySceneHandle | null): void {
   current = scene
 }
 
-export function getScene(): PixelSceneHandle | null {
+export function getScene(): CozySceneHandle | null {
   return current
 }

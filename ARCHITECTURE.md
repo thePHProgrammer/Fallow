@@ -100,37 +100,42 @@ into an anxiety source, so they are banned here the same way the doom-scroll
 break option is.
 
 ### The living scene & lofi radio — coziness
-A hand-made pixel-art scene drawn on a 2D canvas at a low internal
-resolution (~140 art pixels tall in landscape, ~160 wide in portrait) and
-scaled up by a whole number with `image-rendering: pixelated`, so every
-pixel is the same crisp square. No three.js, no image assets: characters
-and props are text sprites (`scene/pixel/art.ts`, one character per pixel)
-compiled to canvases with an automatic one-pixel ink outline; everything
-else is integer rects, spans and scanline polygons (`scene/pixel/core.ts`).
-Motion is stepped at 24 fps for a hand-animated feel.
+A three.js diorama in the "cozy isometric room" style: a cut-away room
+(floor slab plus back and left walls) floating on a gradient, seen through
+an orthographic camera from the open corner with a very slow drift.
+Everything is built in code from primitives (`scene/cozy/kit.ts`) with
+`MeshToonMaterial` on a soft four-step ramp (shadows stay warm and
+readable), bevelled boxes, and canvas-painted textures — no model files.
+Light is a hemisphere fill and a sun/moon through the window (soft PCF
+shadows) plus warm point lights inside (lamps, lanterns) that carry the
+mood; `UnrealBloomPass` makes only bulbs, shades and lanterns glow; a grade
+pass adds warm lifted blacks, a vignette and film grain. Dust motes drift
+in the light, steam curls off tea and pots, fairy lights twinkle, and the
+girl breathes and nods along when the radio plays.
 
-- **Two places**, picked in Settings → Scene: the **study** (a girl in a
-  green hoodie and headphones, chin on her fist, writing under a big
-  window; red desk lamp, pothos, tea, books, radio, fairy lights) and the
-  **ramen shop** (a chef stirring steaming pots, paper lanterns, a waving
-  lucky cat, the girl lifting noodles at the counter). The bird comes
-  along to both, sitting on the window sill or the counter.
-- **The window is the weather.** The sound mixer picks the view outside:
+- **Two places**, picked in Settings → Scene: the **study** (the girl in a
+  green hoodie and headphones writing at a kotatsu under the window;
+  mushroom lamp, tea, mandarins, bookshelf, bed, plants, fairy lights) and
+  the **ramen shop** (a chef stirring a steaming pot, red paper lanterns, a
+  waving lucky cat, the girl lifting noodles at the counter). The bird
+  comes along to both, on the window sill or the counter. The girl is a
+  chibi rig whose arms are capsules placed between shoulder, elbow and
+  hand each frame, so a pose is just hand positions.
+- **The window is the weather.** The sound mixer picks the view outside —
   city (default), rain (Rain), sea (Waves), storm (Waves + Rain) with
-  lightning. Rain beads slide down the glass; grey weather dims the room.
-- **The clock is the light.** Day, dusk and night pick sky, skyline and
-  water palettes, and a multiply tint over the room (the window holes are
-  left untouched). Warm lights — lamp, lanterns, candle, bulbs — are added
-  afterwards as stepped rings in `screen` mode.
-- **Changes dissolve** through a 4×4 Bayer order rather than cross-fading.
+  lightning — painted on a small canvas (`scene/pixel/outside.ts`) and
+  shown softly focused behind the glass. Grey weather dims the room and
+  turns the backdrop grey.
+- **The clock is the light.** Day, dusk and night pick the backdrop
+  gradient, the hemisphere fill, the sun or moon, and how strongly the warm
+  indoor lights burn. Changing place fades through the backdrop colour.
 - **Layout: wallpaper first.** `.backdrop` is always fixed full-screen.
   `WallpaperChrome` (`components/Wallpaper.tsx`) draws only a corner clock,
   a dock that hides after 3.5 s idle (shown while hovered, focused, or a
   sheet is open), and one non-modal sheet at a time (side sheet on wide
-  screens, bottom sheet on narrow ones). Each place is a fixed-size set;
-  the layout centres it in landscape, centres on the characters in
-  portrait or beside an open side sheet, and grows the wall and window
-  upward on tall screens.
+  screens, bottom sheet on narrow ones). Landscape shows the whole room;
+  portrait fits the width and centres on the characters; an open side
+  sheet shifts the room into the free space.
 - **Feeding** follows the field's rules: completed blocks earn seeds (3 per
   Pomodoro, ~1 per 10 Flowtime minutes, max 5), abandoned blocks earn none,
   and the bird has no hunger meter or sad state.
@@ -178,15 +183,16 @@ src/
     noise.ts            procedural noise engine + chime + bird chirp
     radio.ts            opt-in lofi radio stream with station fallback
   scene/
-    pixelScene.ts       render loop: scaling, lighting by hour, dissolves, lightning
-    pixel/core.ts       pixel primitives, ordered dither, colour mixing
-    pixel/sprite.ts     text sprites → canvases with auto ink outline
-    pixel/art.ts        the hand-drawn sprites (girl, bird, chef, cat, props)
-    pixel/outside.ts    window views: city, rain, sea, storm × day/dusk/night
-    pixel/bird.ts       the bird: hops, pecks seeds, hearts
-    pixel/props.ts      shared furniture, steam, notes, layout helper
-    pixel/study.ts      the study
-    pixel/ramen.ts      the ramen shop
+    cozyScene.ts        renderer, camera, lights by hour, bloom + grade, lightning
+    cozy/kit.ts         toon materials, rounded shapes, painted textures, plants
+    cozy/room.ts        cut-away room shell with a window; shared place types
+    cozy/fx.ts          window view, steam, dust motes, fairy lights
+    cozy/girl.ts        the girl: chibi rig, write and eat poses
+    cozy/bird.ts        the bird: hops, pecks seeds, hearts
+    cozy/study.ts       the study (kotatsu nook)
+    cozy/ramen.ts       the ramen shop
+    pixel/outside.ts    painted window views: city, rain, sea, storm × hour
+    pixel/core.ts       small 2D drawing helpers used by the views
     handle.ts           shared reference to the live scene
   components/
     TimerPanel.tsx      hybrid timer UI + 90-minute nudge
