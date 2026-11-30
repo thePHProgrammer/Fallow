@@ -5,6 +5,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { Bird } from './cozy/bird'
+import { World } from './cozy/world'
 import { buildStudy } from './cozy/study'
 import { buildRamen } from './cozy/ramen'
 import type { Place3D } from './cozy/room'
@@ -171,7 +172,18 @@ export function createCozyScene(canvas: HTMLCanvasElement, opts: CozySceneOption
   let nextStrike = 3
   // Place change: fade out, swap, fade in.
   let fade = 0
+  // Weather weights, eased so the sea and the rain roll in rather than pop.
+  const wx = { sea: 0, rain: 0, storm: 0 }
+  const wants = () => ({
+    sea: view === 'sea' || view === 'storm' ? 1 : 0,
+    rain: view === 'rain' || view === 'storm' ? 1 : 0,
+    storm: view === 'storm' ? 1 : 0,
+  })
+  Object.assign(wx, wants())
+  const world = new World()
+  scene.add(world.group)
   let pending: PlaceId | null = null
+  let pendingView: View | null = null
 
   const bird = new Bird(opts.onChirp)
   scene.add(bird.root)
@@ -193,6 +205,13 @@ export function createCozyScene(canvas: HTMLCanvasElement, opts: CozySceneOption
   }
   applyMood()
 
+  function applyView(v: View): void {
+    view = v
+    if (v === 'storm') nextStrike = t + 1.5
+    else flash = 0
+    applyMood()
+  }
+
   function frame(): void {
     const w = canvas.clientWidth || window.innerWidth
     const h = canvas.clientHeight || window.innerHeight
@@ -200,8 +219,10 @@ export function createCozyScene(canvas: HTMLCanvasElement, opts: CozySceneOption
     const portrait = aspect < 1
     // Landscape: the whole room with a little air around it.
     // Portrait: fit the width, centred on the characters.
-    let hh = portrait ? 2.6 / aspect : 2.95
-    if (portrait) hh = Math.min(hh, 5.6)
+    // Pull back when the weather is out, so the sea and rain fill the scene.
+    const out = 1 + wx.sea * 0.38 + wx.rain * (1 - wx.sea) * 0.12
+    let hh = (portrait ? 2.6 / aspect : 2.95) * out
+    if (portrait) hh = Math.min(hh, 5.6 * out)
     const hw = hh * aspect
     const shift = portrait ? 0 : (0.5 - focusX) * 2 * hw
     camera.left = -hw + shift
@@ -248,7 +269,15 @@ export function createCozyScene(canvas: HTMLCanvasElement, opts: CozySceneOption
     const shown = flash > 0.75 || (flash > 0.35 && flash < 0.5) ? flash : flash * 0.3
     opts.onFlash(shown)
 
-    if (pending) {
+    if (pendingView) {
+      fade = Math.min(1, fade + dt * 2.6)
+      if (fade >= 1 || !animated) {
+        applyView(pendingView)
+        pendingView = null
+        wx.sea = wants().sea
+        frame()
+      }
+    } else if (pending) {
       fade = Math.min(1, fade + dt * 2.6)
       if (fade >= 1) {
         scene.remove(place.group)
@@ -263,6 +292,18 @@ export function createCozyScene(canvas: HTMLCanvasElement, opts: CozySceneOption
     grade.uniforms.uTime.value = t
     grade.uniforms.uGrain.value = animated ? 0.045 : 0.03
 
+    const want = wants()
+    const k = animated ? Math.min(1, dt * 0.9) : 1
+    let moved = false
+    wx.sea = pendingView ? wx.sea : want.sea
+    for (const key of ['rain', 'storm'] as const) {
+      const v = wx[key] + (want[key] - wx[key]) * k
+      if (Math.abs(v - wx[key]) > 1e-4) moved = true
+      wx[key] = Math.abs(v - want[key]) < 0.002 ? want[key] : v
+    }
+    if (moved) frame()
+    world.update({ t, dt, animated, ...wx, tod, flash: shown, bolt })
+    hemi.intensity = MOOD[tod].hemi * (view === 'storm' ? 0.7 : view === 'rain' ? 0.85 : 1) + shown * 1.5
     place.update({ t, dt, animated, music: radioOn, weather: { view, tod, flash: shown, bolt } })
     bird.update(dt, t, animated)
     placeCamera()
@@ -343,12 +384,20 @@ export function createCozyScene(canvas: HTMLCanvasElement, opts: CozySceneOption
       }
     },
     setView(v) {
-      if (v === view) return
-      view = v
-      if (v === 'storm') nextStrike = t + 1.5
-      else flash = 0
-      applyMood()
-      if (!animated) render(0)
+      if (v === (pendingView ?? view)) return
+      const isSea = (x: View) => x === 'sea' || x === 'storm'
+      // Going to or from the sea changes the whole picture: fade through it.
+      if (isSea(v) !== isSea(view)) {
+        pendingView = v
+        if (!animated) render(0)
+      } else {
+        pendingView = null
+        applyView(v)
+      }
+      if (!animated) {
+        fade = 0
+        render(0)
+      }
     },
     setRadio(on) {
       radioOn = on

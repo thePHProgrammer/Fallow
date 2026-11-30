@@ -25,10 +25,14 @@ Land left fallow recovers. So does attention.
   the girl slurping noodles at the counter. A little bird and Mochi, a
   hovering helper robot (an original design with a TV-screen face and a
   sprout antenna), keep her company in both; Mochi bobs along to the radio.
-- **The sound mixer changes the window.** With sound on, Rain brings rain
-  down the glass, Waves turns the view into the sea with a lighthouse and a
-  sailboat, and both together make a storm with lightning. The light
-  follows your clock: day, dusk, and a lamp-lit night.
+- **The sound mixer changes the weather — the whole scene, not just the
+  window.** With sound on, **Waves** turns the room into a little stilt
+  house on the open sea, with a lighthouse on a rocky islet (its beam
+  sweeps at dusk and night) and a sailboat riding the swell. **Rain** rolls
+  clouds in and rain falls across the whole picture. **Both** make a storm:
+  heavy swell and whitecaps, dark clouds, lightning bolts — and thunder you
+  can hear. The camera pulls back so it all fits. The light follows your
+  clock: day, dusk, and a lamp-lit night.
 - **Feed the bird.** Each completed focus block earns seeds; feed them and
   they drop onto the ledge, the bird hops over and pecks them up, a heart
   floats up and it chirps. Tap the bird and it hops too. It never gets hungry or leaves.

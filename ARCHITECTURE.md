@@ -123,7 +123,16 @@ girl breathes and nods along when the radio plays.
   looks around and bounces along when the radio plays. The girl is a
   chibi rig whose arms are capsules placed between shoulder, elbow and
   hand each frame, so a pose is just hand positions.
-- **The window is the weather.** The sound mixer picks the view outside —
+- **The weather fills the scene** (`cozy/world.ts`). Waves: a solid
+  low-poly ocean (vertex-animated swell, vertex-coloured troughs, crests
+  and foam) surrounds the room, which stands on stilts; a 3D lighthouse
+  with a sweeping beam and a sailboat ride along. Rain: line-segment rain
+  across the whole view (never inside the room) and clouds behind the
+  room. Storm: higher swell and whitecaps, dark clouds, a tube-geometry
+  lightning bolt per strike. Rain and storm ease in; going to or from the
+  sea fades through the backdrop. The camera pulls back while the weather
+  is out.
+- **The window matches.** The sound mixer picks the view outside —
   city (default), rain (Rain), sea (Waves), storm (Waves + Rain) with
   lightning — painted on a small canvas (`scene/pixel/outside.ts`) and
   shown softly focused behind the glass, set just behind the wall and a
@@ -192,6 +201,7 @@ src/
     cozy/kit.ts         toon materials, rounded shapes, painted textures, plants
     cozy/room.ts        cut-away room shell with a window; shared place types
     cozy/fx.ts          window view, steam, dust motes, fairy lights
+    cozy/world.ts       sea, stilts, lighthouse, boat, rain, clouds, lightning
     cozy/girl.ts        the girl: chibi rig, write and eat poses
     cozy/bird.ts        the bird: hops, pecks seeds, hearts
     cozy/buddy.ts       Mochi, the little helper robot
