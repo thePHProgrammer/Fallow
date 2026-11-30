@@ -610,8 +610,6 @@ body {
   background: #1a1625;
 }
 
-.backdrop-canvas,
-.backdrop-veil,
 .backdrop-flash,
 .backdrop-paper {
   position: absolute;
@@ -621,6 +619,11 @@ body {
 }
 
 .backdrop-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
   opacity: 0;
   transition: opacity 900ms ease;
   touch-action: manipulation;
@@ -630,16 +633,9 @@ body {
   opacity: 1;
 }
 
-.backdrop-veil,
 .backdrop-flash,
 .backdrop-paper {
   pointer-events: none;
-}
-
-/* The dark veil the picture fades through when the bird changes place. */
-.backdrop-veil {
-  opacity: 0;
-  background: #1a1625;
 }
 
 .backdrop-flash {
@@ -650,7 +646,7 @@ body {
 
 /* A soft twilight vignette to draw the eye inward. */
 .backdrop-paper {
-  background: radial-gradient(120% 95% at 50% 45%, transparent 55%, rgba(26, 22, 37, 0.5) 100%);
+  background: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1090,6 +1086,99 @@ input[type='range'] {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
+}
+
+.scene-picker {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.scene-picker legend {
+  float: left;
+  width: 100%;
+  font-weight: 600;
+}
+
+.scene-picker .hint {
+  clear: both;
+  color: var(--color-text-soft);
+  font-size: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+.scene-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+.scene-option {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.6rem 0.6rem 0.75rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  cursor: pointer;
+  transition: border-color var(--motion);
+}
+
+.scene-option:has(input:checked) {
+  border-color: var(--color-accent);
+}
+
+.scene-option:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.scene-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A tiny chunky "postcard" of each scene, drawn with gradients. */
+.scene-swatch {
+  height: 3.25rem;
+  border-radius: 6px;
+  border: 2px solid #3a1d22;
+  image-rendering: pixelated;
+}
+
+.scene-option[data-place='study'] .scene-swatch {
+  background:
+    linear-gradient(#3a1d22, #3a1d22) 18% 22% / 44% 4px no-repeat,
+    linear-gradient(#cfa9ab 0 40%, transparent 40%) 20% 72% / 40% 46% no-repeat,
+    linear-gradient(#9fd0e2, #cde9ee) 20% 24% / 40% 56% no-repeat,
+    linear-gradient(#2f5b3d, #2f5b3d) 76% 78% / 16% 42% no-repeat,
+    linear-gradient(#a5562f, #a5562f) 0 100% / 100% 22% no-repeat,
+    #e0b48c;
+}
+
+.scene-option[data-place='ramen'] .scene-swatch {
+  background:
+    radial-gradient(circle at 30% 34%, #f07a52 0 9%, transparent 10%),
+    radial-gradient(circle at 70% 34%, #f07a52 0 9%, transparent 10%),
+    linear-gradient(#2e3f6e, #2e3f6e) 6% 30% / 26% 22% no-repeat,
+    linear-gradient(#e2b272, #e2b272) 0 82% / 100% 10% no-repeat,
+    linear-gradient(#8a5432, #8a5432) 0 100% / 100% 12% no-repeat,
+    linear-gradient(#4a2c20 0 18%, #7e4a30 18%);
+}
+
+.scene-label {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.scene-hint {
+  color: var(--color-text-soft);
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
 
 .setting-row .hint {

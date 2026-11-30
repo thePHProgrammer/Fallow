@@ -100,37 +100,56 @@ into an anxiety source, so they are banned here the same way the doom-scroll
 break option is.
 
 ### The living scene & lofi radio — coziness
-A three.js diorama at dusk. Materials are matte clay
-(`MeshStandardMaterial`, roughness 0.92, metalness 0; `scene/clay.ts`) with
-no pure white anywhere. Light is a dim indigo `HemisphereLight` plus one
-amber `PointLight` (`#ff9e44`, distance 15, decay 2) that casts soft shadows:
-it sits in the desk lamp indoors and travels with the bird at sea.
-`FogExp2` (`#1a1625`) wraps everything; 150 `Points` fireflies drift upward;
-an `UnrealBloomPass` (0.35 / 0.6 / 0.85) makes only the light sources glow.
-The bird is a small glTF model (`assets/bird.glb`, "Bird" by Kelli Ray,
-CC-BY) rigged in code: wings hung on shoulder pivots, body in a pose group.
-Scenery is generated from primitives and canvas-drawn textures, and the
-whole scene chunk is lazy-loaded so the app paints first.
+A three.js diorama in the "cozy isometric room" style: a cut-away room
+(floor slab plus back and left walls) floating on a gradient, seen through
+an orthographic camera from the open corner with a very slow drift.
+Everything is built in code from primitives (`scene/cozy/kit.ts`) with
+`MeshToonMaterial` on a soft four-step ramp (shadows stay warm and
+readable), bevelled boxes, and canvas-painted textures — no model files.
+Light is a hemisphere fill and a sun/moon through the window (soft PCF
+shadows) plus warm point lights inside (lamps, lanterns) that carry the
+mood; `UnrealBloomPass` makes only bulbs, shades and lanterns glow; a grade
+pass adds warm lifted blacks, a vignette and film grain. Dust motes drift
+in the light, steam curls off tea and pots, fairy lights twinkle, and the
+girl breathes and nods along when the radio plays.
 
-- **Water.** One 80×80 plane displaced every frame by four summed Gerstner
-  waves. Vertices are coloured by elevation (navy troughs, ocean-blue
-  shoulders, cream foam on crests and around anything in the water), the
-  material is flat-shaded and slightly glossy (roughness 0.35, metalness
-  0.1) so facets catch the sunset, and boats take their height and tilt
-  from the same wave formula at their own position.
-- **Places.** `room` (nest on a desk by a rainy window), `sea`, and `storm`.
-  The sound mixer picks: Waves → sea, Waves + Rain → storm, otherwise room
-  (Rain alone just makes the window rain heavier). Room ↔ sea goes through
-  a short veil while the bird takes off or lands; sea ↔ storm is one
-  `storm` value blending sky, water, wave height, rain and lightning.
+- **Two places**, picked in Settings → Scene: the **study** (the girl in a
+  green hoodie and headphones writing at a kotatsu under the window;
+  mushroom lamp, tea, mandarins, bookshelf, bed, plants, fairy lights) and
+  the **ramen shop** (a chef stirring a steaming pot, red paper lanterns, a
+  waving lucky cat, the girl lifting noodles at the counter). The bird
+  comes along to both, on the window sill or the counter, and so does
+  Mochi (`cozy/buddy.ts`), an original hovering helper robot that blinks,
+  looks around and bounces along when the radio plays. The girl is a
+  chibi rig whose arms are capsules placed between shoulder, elbow and
+  hand each frame, so a pose is just hand positions.
+- **The weather fills the scene** (`cozy/world.ts`). Waves: a solid
+  low-poly ocean (vertex-animated swell, vertex-coloured troughs, crests
+  and foam) surrounds the room, which stands on stilts; a 3D lighthouse
+  with a sweeping beam and a sailboat ride along. Rain: line-segment rain
+  across the whole view (never inside the room) and clouds behind the
+  room. Storm: higher swell and whitecaps, dark clouds, a tube-geometry
+  lightning bolt per strike. Rain and storm ease in; going to or from the
+  sea fades through the backdrop. The camera pulls back while the weather
+  is out.
+- **The window matches.** The sound mixer picks the view outside —
+  city (default), rain (Rain), sea (Waves), storm (Waves + Rain) with
+  lightning — painted on a small canvas (`scene/pixel/outside.ts`) and
+  shown softly focused behind the glass, set just behind the wall and a
+  little low so the horizon and the lighthouse sit in the window. Each
+  lightning strike also plays procedural thunder (`noiseEngine.thunder`: a
+  crack and a rolling low-passed rumble, a moment after the flash). Grey weather dims the room and
+  turns the backdrop grey.
+- **The clock is the light.** Day, dusk and night pick the backdrop
+  gradient, the hemisphere fill, the sun or moon, and how strongly the warm
+  indoor lights burn. Changing place fades through the backdrop colour.
 - **Layout: wallpaper first.** `.backdrop` is always fixed full-screen.
   `WallpaperChrome` (`components/Wallpaper.tsx`) draws only a corner clock,
   a dock that hides after 3.5 s idle (shown while hovered, focused, or a
   sheet is open), and one non-modal sheet at a time (side sheet on wide
-  screens, bottom sheet on narrow ones). The scene is told where the bird
-  should appear (an anchor in screen fractions plus a pixel height): whole
-  composition in landscape, a bigger cropped bird in portrait, and shifted
-  into the free space when a side sheet is open.
+  screens, bottom sheet on narrow ones). Landscape shows the whole room;
+  portrait fits the width and centres on the characters; an open side
+  sheet shifts the room into the free space.
 - **Feeding** follows the field's rules: completed blocks earn seeds (3 per
   Pomodoro, ~1 per 10 Flowtime minutes, max 5), abandoned blocks earn none,
   and the bird has no hunger meter or sad state.
@@ -166,7 +185,7 @@ src/
   App.tsx               wallpaper + chrome
   styles.css            Phase 0 tokens, Calm Mode, reduced motion
   store/
-    settings.ts         calmMode, timerConfig, soundMix (persisted)
+    settings.ts         calmMode, timerConfig, soundMix, scene place (persisted)
     timer.ts            phase machine, timestamps, session log (persisted)
     tasks.ts            Eisenhower tasks, 10-per-quadrant cap (persisted)
     habits.ts           max-3 habits, freezes, local-tz streaks (persisted)
@@ -175,15 +194,21 @@ src/
     ui.ts               session-only: mixer on/off, open sheet, fullscreen
     timerClock.ts       clock formatting + display hooks
   audio/
-    noise.ts            procedural noise engine + chime + bird chirp
+    noise.ts            procedural noise engine + chime + chirp + thunder
     radio.ts            opt-in lofi radio stream with station fallback
   scene/
-    birdScene.ts        orchestrator: lights, fog, bloom, places, render loop
-    clay.ts             matte clay materials, shape + texture helpers
-    bird.ts             loads and rigs the bird model; floating hearts
-    room.ts             the cozy room
-    sea.ts              Gerstner water, sky, lighthouses, boats, storm blend
-    weather.ts          rain streaks and lightning
+    cozyScene.ts        renderer, camera, lights by hour, bloom + grade, lightning
+    cozy/kit.ts         toon materials, rounded shapes, painted textures, plants
+    cozy/room.ts        cut-away room shell with a window; shared place types
+    cozy/fx.ts          window view, steam, dust motes, fairy lights
+    cozy/world.ts       sea, stilts, lighthouse, boat, rain, clouds, lightning
+    cozy/girl.ts        the girl: chibi rig, write and eat poses
+    cozy/bird.ts        the bird: hops, pecks seeds, hearts
+    cozy/buddy.ts       Mochi, the little helper robot
+    cozy/study.ts       the study (kotatsu nook)
+    cozy/ramen.ts       the ramen shop
+    pixel/outside.ts    painted window views: city, rain, sea, storm × hour
+    pixel/core.ts       small 2D drawing helpers used by the views
     handle.ts           shared reference to the live scene
   components/
     TimerPanel.tsx      hybrid timer UI + 90-minute nudge
