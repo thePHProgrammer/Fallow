@@ -133,8 +133,10 @@ export function shell(
   box(0.34, 0.06, z1 - z0 + 0.3, o.frame, [-HALF + 0.08, y0 - 0.01, zc], g, 0.02)
 
   // The view, set back a little so it shifts as the camera drifts.
-  const view = new WindowView(z1 - z0 + 0.9, y1 - y0 + 0.7)
-  view.mesh.position.set(-HALF - 0.6, yc, zc)
+  // We look down through the glass, so the view sits close behind the wall
+  // and a little low, so the horizon (and the lighthouse) land in the window.
+  const view = new WindowView(z1 - z0 + 0.7, y1 - y0 + 1.0)
+  view.mesh.position.set(-HALF - 0.3, yc - 0.5, zc)
   view.mesh.rotation.y = Math.PI / 2
   g.add(view.mesh)
 

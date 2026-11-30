@@ -118,13 +118,18 @@ girl breathes and nods along when the radio plays.
   mushroom lamp, tea, mandarins, bookshelf, bed, plants, fairy lights) and
   the **ramen shop** (a chef stirring a steaming pot, red paper lanterns, a
   waving lucky cat, the girl lifting noodles at the counter). The bird
-  comes along to both, on the window sill or the counter. The girl is a
+  comes along to both, on the window sill or the counter, and so does
+  Mochi (`cozy/buddy.ts`), an original hovering helper robot that blinks,
+  looks around and bounces along when the radio plays. The girl is a
   chibi rig whose arms are capsules placed between shoulder, elbow and
   hand each frame, so a pose is just hand positions.
 - **The window is the weather.** The sound mixer picks the view outside —
   city (default), rain (Rain), sea (Waves), storm (Waves + Rain) with
   lightning — painted on a small canvas (`scene/pixel/outside.ts`) and
-  shown softly focused behind the glass. Grey weather dims the room and
+  shown softly focused behind the glass, set just behind the wall and a
+  little low so the horizon and the lighthouse sit in the window. Each
+  lightning strike also plays procedural thunder (`noiseEngine.thunder`: a
+  crack and a rolling low-passed rumble, a moment after the flash). Grey weather dims the room and
   turns the backdrop grey.
 - **The clock is the light.** Day, dusk and night pick the backdrop
   gradient, the hemisphere fill, the sun or moon, and how strongly the warm
@@ -180,7 +185,7 @@ src/
     ui.ts               session-only: mixer on/off, open sheet, fullscreen
     timerClock.ts       clock formatting + display hooks
   audio/
-    noise.ts            procedural noise engine + chime + bird chirp
+    noise.ts            procedural noise engine + chime + chirp + thunder
     radio.ts            opt-in lofi radio stream with station fallback
   scene/
     cozyScene.ts        renderer, camera, lights by hour, bloom + grade, lightning
@@ -189,6 +194,7 @@ src/
     cozy/fx.ts          window view, steam, dust motes, fairy lights
     cozy/girl.ts        the girl: chibi rig, write and eat poses
     cozy/bird.ts        the bird: hops, pecks seeds, hearts
+    cozy/buddy.ts       Mochi, the little helper robot
     cozy/study.ts       the study (kotatsu nook)
     cozy/ramen.ts       the ramen shop
     pixel/outside.ts    painted window views: city, rain, sea, storm × hour

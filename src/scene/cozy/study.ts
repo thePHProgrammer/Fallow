@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { ball, box, capsule, cyl, foliage, glow, group, mesh, painted, toon, vines } from './kit'
 import { FairyLights, Motes, Steam } from './fx'
 import { buildGirl } from './girl'
+import { buildBuddy } from './buddy'
 import { HALF, books, planks, shell, stripes, warmth, type Place3D } from './room'
 
 /**
@@ -256,6 +257,13 @@ export function buildStudy(): Place3D {
   box(0.42, 0.3, 0.4, '#c8955a', [0.95, 0.15, -1.9], root, 0.02)
   for (let i = 0; i < 5; i++) box(0.36, 0.34, 0.015, ['#2a2a3a', '#b85a5d', '#e6c88a', '#5f7a9a', '#3a3a4a'][i], [0.95, 0.24, -2.04 + i * 0.06], root, 0.004)
 
+  // Mochi, the little helper robot, keeping her company.
+  const buddy = buildBuddy()
+  buddy.root.position.set(kx + 0.95, 0.0, kz + 0.8)
+  buddy.root.rotation.y = 0.5
+  buddy.root.scale.setScalar(1.25)
+  root.add(buddy.root)
+
   const motes = new Motes(new THREE.Vector3(-0.9, 1.1, -0.4), new THREE.Vector3(2.2, 1.8, 2.2), 70)
   root.add(motes.points)
 
@@ -278,6 +286,7 @@ export function buildStudy(): Place3D {
       window.color.set(s.weather.view === 'storm' ? '#8a9cc8' : night ? '#7d8fd8' : s.weather.tod === 'dusk' ? '#ffb48a' : '#fff2dc')
       window.intensity = (night ? 0.7 : 1.1) + s.weather.flash * 6
       girl.update(T, s)
+      buddy.update(T, s)
       steam.update(T)
       fairy1.update(T, s.animated)
       fairy2.update(T, s.animated)

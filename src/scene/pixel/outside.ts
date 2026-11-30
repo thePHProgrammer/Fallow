@@ -1,4 +1,4 @@
-import { dither, disc, ellipse, hash, line, mix, mod, px, rect, rng, type Ctx } from './core'
+import { dither, disc, ellipse, hash, line, mix, mod, poly, px, rect, rng, type Ctx } from './core'
 import { draw } from './sprite'
 import { getArt } from './art'
 
@@ -205,24 +205,36 @@ function birds(c: Ctx, x: number, y: number, w: number, h: number, t: number, co
   }
 }
 
-function lighthouse(c: Ctx, x: number, horizon: number, tod: TimeOfDay, t: number, storm: boolean): void {
+function lighthouse(c: Ctx, x: number, horizon: number, h: number, tod: TimeOfDay, t: number, storm: boolean): void {
+  // Sized to the view so it reads clearly through the window.
+  const k = Math.max(1, Math.round(h / 55))
   const rock = storm ? '#1c2230' : tod === 'night' ? '#1a1c36' : tod === 'dusk' ? '#4c3050' : '#5b6b5e'
-  ellipse(c, x, horizon, 9, 2, rock)
-  rect(c, x - 2, horizon - 12, 4, 12, storm || tod === 'night' ? '#d8d0c4' : '#f2ece0')
-  rect(c, x - 2, horizon - 9, 4, 2, '#c0452f')
-  rect(c, x - 2, horizon - 4, 4, 2, '#c0452f')
-  rect(c, x - 2, horizon - 15, 4, 3, '#3a2a30')
-  rect(c, x - 1, horizon - 17, 2, 2, '#c0452f')
+  ellipse(c, x, horizon, 10 * k, 2 * k, rock)
+  ellipse(c, x - 3 * k, horizon - k, 5 * k, 2 * k, rock)
+  const body = storm || tod === 'night' ? '#d8d0c4' : '#f2ece0'
+  // Tapered tower with red bands.
+  for (let i = 0; i < 14 * k; i++) {
+    const half = Math.round((2.6 - (i / (14 * k)) * 0.8) * k)
+    const band = Math.floor(i / (3 * k)) % 2 === 1
+    rect(c, x - half, horizon - 1 - i, half * 2, 1, band ? '#c0452f' : body)
+  }
+  const top = horizon - 14 * k
+  rect(c, x - 3 * k, top - k, 6 * k, k, '#3a2a30')
+  rect(c, x - 2 * k, top - 4 * k, 4 * k, 3 * k, '#3a2a30')
+  rect(c, x - k, top - 6 * k, 2 * k, 2 * k, '#c0452f')
   const on = tod !== 'day' || storm
+  rect(c, x - k, top - 3 * k, 2 * k, k * 2 - 1, on ? '#fff3b8' : '#a8b4bc')
   if (on) {
-    rect(c, x - 1, horizon - 14, 2, 1, '#fff3b8')
-    // A slow sweeping beam.
-    const a = Math.sin(t * 0.9)
-    const len = 22
-    for (let i = 3; i < len; i++) {
-      const lx = x + a * i
-      if (i % 2 === 0) px(c, lx, horizon - 14 + Math.floor(i * 0.05), i < 10 ? '#fff3b8' : '#e8d9a0')
-    }
+    // A soft beam sweeping slowly across the water.
+    const a = Math.sin(t * 0.7)
+    const len = 70 * k
+    const ly = top - 2 * k
+    const spread = 6 * k * (0.4 + Math.abs(a) * 0.6)
+    const prev = c.globalAlpha
+    c.globalAlpha = storm ? 0.32 : 0.22
+    poly(c, [[x, ly - k], [x + a * len, ly - spread], [x + a * len, ly + spread], [x, ly + k]], '#fff3b8')
+    c.globalAlpha = prev
+    disc(c, x, ly, k + 1, '#fff8d8')
   }
 }
 
@@ -263,7 +275,7 @@ function sea(c: Ctx, x: number, y: number, w: number, h: number, o: Outside, sto
     }
   }
 
-  lighthouse(c, x + Math.round(w * 0.82), horizon, o.tod, o.t, storm)
+  lighthouse(c, x + Math.round(w * 0.64), horizon, h, o.tod, o.t, storm)
 
   // A little boat riding the swell (stays home in a storm).
   if (!storm) {

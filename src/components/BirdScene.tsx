@@ -62,6 +62,10 @@ export function BirdBackdrop() {
         const scene = createCozyScene(canvasRef.current, {
           ...now,
           onChirp: () => noiseEngine.chirp(),
+          onThunder: () => {
+            const mix = useSettings.getState().soundMix
+            noiseEngine.thunder(Math.max(mix.rain, mix.waves))
+          },
           onFlash: (v) => {
             if (flashRef.current) flashRef.current.style.opacity = String(v * 0.35)
           },

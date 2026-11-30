@@ -195,6 +195,45 @@ class NoiseEngine {
     }
   }
 
+  /** Thunder for a lightning strike: a crack, then a long low rumble that
+   *  rolls and fades. Arrives a moment after the flash, like a real storm.
+   *  Only sounds while the mixer is playing. */
+  thunder(level: number): void {
+    if (!this.ctx || !this.playing || level <= 0) return
+    const ctx = this.ctx
+    const delay = 0.4 + Math.random() * 1.4
+    const t0 = ctx.currentTime + delay
+    const dur = 4 + Math.random() * 3
+    const len = Math.floor(ctx.sampleRate * dur)
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate)
+    const d = buf.getChannelData(0)
+    // Brown-ish noise with slow random swells for the "rolling" rumble.
+    let last = 0
+    let swell = 1
+    for (let i = 0; i < len; i++) {
+      if (i % 2400 === 0) swell = 0.5 + Math.random() * 0.9
+      last = (last + 0.03 * (Math.random() * 2 - 1)) / 1.03
+      d[i] = last * 3.2 * swell
+    }
+    const src = ctx.createBufferSource()
+    src.buffer = buf
+    const lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.setValueAtTime(900, t0)
+    lp.frequency.exponentialRampToValueAtTime(140, t0 + 1.2)
+    lp.frequency.exponentialRampToValueAtTime(70, t0 + dur)
+    const env = ctx.createGain()
+    const peak = Math.min(1, level * 1.4) * 0.9
+    env.gain.setValueAtTime(0.0001, t0)
+    env.gain.exponentialRampToValueAtTime(peak, t0 + 0.05)
+    env.gain.exponentialRampToValueAtTime(peak * 0.45, t0 + 0.6)
+    env.gain.linearRampToValueAtTime(peak * 0.6, t0 + 1.4)
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
+    src.connect(lp).connect(env).connect(ctx.destination)
+    src.start(t0)
+    src.stop(t0 + dur + 0.1)
+  }
+
   private ramp(gain: GainNode, target: number): void {
     if (!this.ctx) return
     gain.gain.cancelScheduledValues(this.ctx.currentTime)

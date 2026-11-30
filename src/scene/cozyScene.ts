@@ -30,6 +30,8 @@ export interface CozySceneOptions {
   radioOn: boolean
   onChirp: () => void
   onFlash: (v: number) => void
+  /** A lightning strike just happened (play thunder). */
+  onThunder?: () => void
 }
 
 export interface CozySceneHandle {
@@ -238,7 +240,8 @@ export function createCozyScene(canvas: HTMLCanvasElement, opts: CozySceneOption
       if (t > nextStrike) {
         flash = 1
         bolt = Math.floor(Math.random() * 1e6)
-        nextStrike = t + 5 + Math.random() * 9
+        nextStrike = t + 7 + Math.random() * 12
+        opts.onThunder?.()
       }
     }
     flash = Math.max(0, flash - dt * 2.2)

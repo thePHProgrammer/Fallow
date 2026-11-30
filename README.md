@@ -22,8 +22,9 @@ Land left fallow recovers. So does attention.
   headphones writing at a kotatsu under the window, mushroom lamp glowing,
   tea steaming, fairy lights, bookshelf and bed — or the **ramen shop** —
   red paper lanterns, a chef stirring a steaming pot, a waving lucky cat,
-  the girl slurping noodles at the counter. A little bird keeps her company
-  in both.
+  the girl slurping noodles at the counter. A little bird and Mochi, a
+  hovering helper robot (an original design with a TV-screen face and a
+  sprout antenna), keep her company in both; Mochi bobs along to the radio.
 - **The sound mixer changes the window.** With sound on, Rain brings rain
   down the glass, Waves turns the view into the sea with a lighthouse and a
   sailboat, and both together make a storm with lightning. The light

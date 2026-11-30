@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { ball, box, capsule, cyl, glow, group, mesh, painted, toon } from './kit'
 import { FairyLights, Motes, Steam } from './fx'
 import { buildGirl } from './girl'
+import { buildBuddy } from './buddy'
 import { HALF, shell, warmth, type Place3D } from './room'
 
 /**
@@ -294,6 +295,13 @@ export function buildRamen(): Place3D {
   box(0.5, 0.35, 0.4, '#c8955a', [-2.0, 0.175, 1.6], root, 0.02)
   box(0.45, 0.3, 0.38, '#b07a4a', [-2.0, 0.5, 1.6], root, 0.02, [0, 0.2, 0])
 
+  // Mochi, the little helper robot, keeping her company.
+  const buddy = buildBuddy()
+  buddy.root.position.set(1.15, 1.0, barZ + 0.02)
+  buddy.root.rotation.y = 0.5
+  buddy.root.scale.setScalar(1.25)
+  root.add(buddy.root)
+
   const motes = new Motes(new THREE.Vector3(-0.3, 1.6, -0.6), new THREE.Vector3(3.4, 1.8, 2.0), 50)
   root.add(motes.points)
   const window = new THREE.PointLight('#a8c4ff', 0.6, 4, 1.5)
@@ -327,6 +335,7 @@ export function buildRamen(): Place3D {
       chef.head.rotation.x = 0.15 + (s.music ? Math.max(0, Math.sin(T * Math.PI * 2 * (78 / 60))) ** 3 * 0.05 : 0)
       cat.paw.rotation.x = -0.4 + Math.sin(T * 3) * 0.5
       girl.update(T, s)
+      buddy.update(T, s)
       for (const st of potSteam) st.update(T)
       bigSteam.update(T + 0.5)
       bowlSteam.update(T)
