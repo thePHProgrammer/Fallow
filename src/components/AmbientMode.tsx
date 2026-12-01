@@ -23,7 +23,7 @@ export function TimerDriver() {
   }, [now, endsAt])
 
   useEffect(() => {
-    document.title = phase === 'idle' ? 'Fallow' : `${clock} · Fallow`
+    document.title = phase === 'idle' ? 'Fallow · your cozy focus room' : `${clock} · Fallow`
   }, [clock, phase])
 
   return null

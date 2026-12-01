@@ -33,6 +33,8 @@ export interface CozySceneOptions {
   onFlash: (v: number) => void
   /** A lightning strike just happened (play thunder). */
   onThunder?: () => void
+  /** Where speech bubbles (girl ↔ Mochi) are drawn, over the canvas. */
+  bubbleLayer?: HTMLElement
 }
 
 export interface CozySceneHandle {
@@ -255,6 +257,36 @@ export function createCozyScene(canvas: HTMLCanvasElement, opts: CozySceneOption
     camera.lookAt(camTarget)
   }
 
+  // Speech bubbles: one element per speaker, positioned over its head.
+  const bubbleEls = new Map<string, HTMLDivElement>()
+  const bubblePos = new THREE.Vector3()
+  function drawBubbles(): void {
+    const layer = opts.bubbleLayer
+    if (!layer) return
+    const b = animated && fade < 0.3 ? place.cast?.bubble() : null
+    for (const [who, el] of bubbleEls) if (!b || b.who !== who) el.dataset.show = 'false'
+    if (!b) return
+    let el = bubbleEls.get(b.who)
+    if (!el) {
+      el = document.createElement('div')
+      el.className = 'bubble'
+      el.dataset.who = b.who
+      layer.appendChild(el)
+      bubbleEls.set(b.who, el)
+    }
+    if (el.textContent !== b.text) {
+      el.textContent = b.text
+      // Restart the pop-in.
+      el.dataset.show = 'false'
+      void el.offsetWidth
+    }
+    el.dataset.show = 'true'
+    b.anchor.getWorldPosition(bubblePos).project(camera)
+    const x = (bubblePos.x * 0.5 + 0.5) * canvas.clientWidth
+    const y = (-bubblePos.y * 0.5 + 0.5) * canvas.clientHeight
+    el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
+  }
+
   function render(dt: number): void {
     // Lightning in a storm.
     if (view === 'storm' && animated) {
@@ -308,6 +340,7 @@ export function createCozyScene(canvas: HTMLCanvasElement, opts: CozySceneOption
     bird.update(dt, t, animated)
     placeCamera()
     composer.render(dt)
+    drawBubbles()
   }
 
   function tick(now: number): void {
@@ -339,6 +372,8 @@ export function createCozyScene(canvas: HTMLCanvasElement, opts: CozySceneOption
     if (raycaster.intersectObject(bird.hit, false).length) {
       bird.tap()
       if (!animated) render(0.3)
+    } else if (place.cast && raycaster.intersectObjects(place.cast.hits, true).length) {
+      place.cast.poke()
     }
   }
   canvas.addEventListener('pointerdown', onPointer)
@@ -416,6 +451,7 @@ export function createCozyScene(canvas: HTMLCanvasElement, opts: CozySceneOption
       canvas.removeEventListener('pointerdown', onPointer)
       composer.dispose()
       renderer.dispose()
+      for (const el of bubbleEls.values()) el.remove()
     },
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type ReactNode } from 'react'
 import { SHEETS, useUi, type SheetId } from '../store/ui'
 import { useClock, useNow } from '../store/timerClock'
 import { TimerPanel } from './TimerPanel'
@@ -9,6 +9,7 @@ import { JournalPanel } from './JournalPanel'
 import { FieldPanel } from './FieldPanel'
 import { SettingsPanel } from './SettingsPanel'
 import { toggleFullscreen, useFullscreenSync, useWakeLock } from './AmbientMode'
+import { Logo } from './Logo'
 
 /**
  * Wallpaper-first chrome: the scene fills the screen; a small clock sits in
@@ -39,7 +40,7 @@ function useIdle(ms: number): boolean {
 }
 
 // --- Icons (inline, stroke-based, 24×24) --------------------------------------
-const paths: Record<SheetId | 'fullscreen' | 'exitFullscreen' | 'close', ReactNode> = {
+const paths: Record<SheetId | 'fullscreen' | 'exitFullscreen' | 'close' | 'help', ReactNode> = {
   focus: (
     <>
       <circle cx="12" cy="13" r="8" />
@@ -90,6 +91,13 @@ const paths: Record<SheetId | 'fullscreen' | 'exitFullscreen' | 'close', ReactNo
   fullscreen: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
   exitFullscreen: <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  help: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.3" />
+      <circle cx="12" cy="16.8" r="0.4" fill="currentColor" />
+    </>
+  ),
 }
 
 function Icon({ name }: { name: keyof typeof paths }) {
@@ -100,7 +108,7 @@ function Icon({ name }: { name: keyof typeof paths }) {
       height="22"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -110,14 +118,49 @@ function Icon({ name }: { name: keyof typeof paths }) {
   )
 }
 
+/** Plain, everyday words for each button in the menu. */
 const LABELS: Record<SheetId, string> = {
-  focus: 'Focus',
-  sound: 'Sound',
-  board: 'Board',
+  focus: 'Timer',
+  sound: 'Sounds',
+  board: 'To-Do',
   habits: 'Habits',
-  journal: 'Journal',
-  field: 'Field',
+  journal: 'Diary',
+  field: 'Garden',
   settings: 'Settings',
+}
+
+/** One sentence per sheet: what it's for, in plain words. */
+const HINTS: Record<SheetId, string> = {
+  focus: 'Start a focus session. Work until the timer ends, then take a short break.',
+  sound: 'Play rain, ocean waves or lofi music to help you focus.',
+  board: 'Write down what you need to do, sorted by what’s urgent and what matters.',
+  habits: 'Small things you want to do every day. Tick them off as you go.',
+  journal: 'A private place to write your thoughts. Only you can see it.',
+  field: 'Every focus session you finish grows a new plant here.',
+  settings: 'Change the room, the timer length, and how calm things look.',
+}
+
+/** Each menu button gets its own soft colour, so they're easy to tell apart. */
+const TINTS: Record<SheetId | 'help' | 'fullscreen', string> = {
+  focus: '#ffb3a7',
+  sound: '#b8d8ff',
+  board: '#ffe08a',
+  habits: '#b9ecc4',
+  journal: '#f8c6f0',
+  field: '#c9f0a0',
+  settings: '#d9ccff',
+  help: '#ffd3a8',
+  fullscreen: '#cfe9ec',
+}
+
+const EMOJI: Record<SheetId, string> = {
+  focus: '⏱️',
+  sound: '🎧',
+  board: '📝',
+  habits: '✅',
+  journal: '📔',
+  field: '🌱',
+  settings: '⚙️',
 }
 
 function sheetBody(id: SheetId): ReactNode {
@@ -140,6 +183,71 @@ function sheetBody(id: SheetId): ReactNode {
 }
 
 // --- The pieces ------------------------------------------------------------------
+
+/** The name and logo, always in view, so you know where you are. Opens the welcome guide. */
+function Brand() {
+  const setHelp = useUi((u) => u.setHelp)
+  return (
+    <button className="brand" onClick={() => setHelp(true)} aria-label="Fallow, your cozy focus room — how to use it">
+      <Logo size={44} />
+      <span className="brand-text">
+        <span className="brand-name">Fallow</span>
+        <span className="brand-tag">your cozy focus room</span>
+      </span>
+    </button>
+  )
+}
+
+/** First visit (or the Help button): what everything does, in plain words. */
+function Welcome() {
+  const setHelp = useUi((u) => u.setHelp)
+  const setSheet = useUi((u) => u.setSheet)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    ref.current?.focus({ preventScroll: true })
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setHelp(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [setHelp])
+
+  return (
+    <div className="welcome" role="dialog" aria-labelledby="welcome-title" ref={ref} tabIndex={-1}>
+      <div className="welcome-head">
+        <Logo size={64} />
+        <div>
+          <h2 id="welcome-title" className="welcome-title">
+            Welcome to Fallow!
+          </h2>
+          <p className="welcome-sub">A cozy little room that helps you focus. Here’s what the buttons at the bottom do:</p>
+        </div>
+      </div>
+      <ul className="welcome-list">
+        {SHEETS.map((id) => (
+          <li key={id}>
+            <button className="welcome-item" style={{ '--tint': TINTS[id] } as CSSProperties} onClick={() => setSheet(id)}>
+              <span className="welcome-emoji" aria-hidden="true">
+                {EMOJI[id]}
+              </span>
+              <span>
+                <strong>{LABELS[id]}</strong>
+                <span className="welcome-hint">{HINTS[id]}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="welcome-tip">
+        💡 The menu hides when you’re not using it — just move your mouse or tap the screen to bring it back. Tap the girl or
+        Mochi the robot to make them chat!
+      </p>
+      <button className="cute-btn" onClick={() => setHelp(false)}>
+        Let’s go! ✨
+      </button>
+    </div>
+  )
+}
 
 /** A quiet clock in the corner: the time of day, or the focus countdown
  *  while a block runs. Opens the Focus sheet. */
@@ -179,12 +287,14 @@ function Dock({
   const sheet = useUi((u) => u.sheet)
   const setSheet = useUi((u) => u.setSheet)
   const fullscreen = useUi((u) => u.fullscreen)
+  const help = useUi((u) => u.help)
+  const setHelp = useUi((u) => u.setHelp)
 
   return (
     <nav
       className="dock"
       data-hidden={hidden}
-      aria-label="Fallow"
+      aria-label="Menu"
       onPointerEnter={() => onHover(true)}
       onPointerLeave={() => onHover(false)}
     >
@@ -195,24 +305,42 @@ function Dock({
             if (el) buttons.current.set(id, el)
           }}
           className="dock-btn"
-          aria-label={LABELS[id]}
+          style={{ '--tint': TINTS[id] } as CSSProperties}
           aria-pressed={sheet === id}
-          data-tip={LABELS[id]}
+          title={HINTS[id]}
           onClick={() => setSheet(sheet === id ? null : id)}
         >
-          <Icon name={id} />
+          <span className="dock-icon">
+            <Icon name={id} />
+          </span>
+          <span className="dock-label">{LABELS[id]}</span>
         </button>
       ))}
+      <span className="dock-sep" aria-hidden="true" />
+      <button
+        className="dock-btn"
+        style={{ '--tint': TINTS.help } as CSSProperties}
+        aria-pressed={help}
+        title="What does everything do?"
+        onClick={() => setHelp(!help)}
+      >
+        <span className="dock-icon">
+          <Icon name="help" />
+        </span>
+        <span className="dock-label">Help</span>
+      </button>
       {'requestFullscreen' in document.documentElement && (
         <>
-          <span className="dock-sep" aria-hidden="true" />
           <button
-            className="dock-btn"
-            aria-label={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-            data-tip={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+            className="dock-btn dock-btn-full"
+            style={{ '--tint': TINTS.fullscreen } as CSSProperties}
+            title={fullscreen ? 'Go back to the normal window' : 'Fill the whole screen (great for a second monitor)'}
             onClick={toggleFullscreen}
           >
-            <Icon name={fullscreen ? 'exitFullscreen' : 'fullscreen'} />
+            <span className="dock-icon">
+              <Icon name={fullscreen ? 'exitFullscreen' : 'fullscreen'} />
+            </span>
+            <span className="dock-label">{fullscreen ? 'Exit full' : 'Full screen'}</span>
           </button>
         </>
       )}
@@ -251,10 +379,13 @@ function Sheet({ id, onClose }: { id: SheetId; onClose: () => void }) {
       tabIndex={-1}
     >
       <div className="sheet-head">
-        <h2 id="sheet-title" className="sheet-title">
-          {LABELS[id]}
-        </h2>
-        <button className="sheet-close" onClick={onClose} aria-label="Close">
+        <div>
+          <h2 id="sheet-title" className="sheet-title">
+            <span aria-hidden="true">{EMOJI[id]}</span> {LABELS[id]}
+          </h2>
+          <p className="sheet-hint">{HINTS[id]}</p>
+        </div>
+        <button className="sheet-close" onClick={onClose} aria-label="Close" title="Close">
           <Icon name="close" />
         </button>
       </div>
@@ -267,6 +398,7 @@ export function WallpaperChrome() {
   const sheet = useUi((u) => u.sheet)
   const setSheet = useUi((u) => u.setSheet)
   const fullscreen = useUi((u) => u.fullscreen)
+  const help = useUi((u) => u.help)
   const idle = useIdle(IDLE_MS)
   const [dockFocused, setDockFocused] = useState(false)
   const [dockHovered, setDockHovered] = useState(false)
@@ -287,19 +419,24 @@ export function WallpaperChrome() {
     if (was) buttons.current.get(was)?.focus({ preventScroll: true })
   }
 
-  const hidden = idle && !sheet && !dockFocused && !dockHovered
+  const hidden = idle && !sheet && !help && !dockFocused && !dockHovered
 
   return (
     <div
       className="chrome"
       data-idle={hidden}
-      data-sheet={sheet !== null}
+      data-sheet={sheet !== null || help}
       onFocus={(e) => setDockFocused((e.target as HTMLElement).closest('.dock') !== null)}
       onBlur={() => setDockFocused(false)}
     >
+      <Brand />
       <CornerClock />
       <Dock hidden={hidden} buttons={buttons} onHover={setDockHovered} />
+      <div className="menu-hint" data-show={hidden} aria-hidden="true">
+        Tap anywhere to open the menu ✨
+      </div>
       {sheet && <Sheet id={sheet} onClose={close} />}
+      {help && !sheet && <Welcome />}
     </div>
   )
 }

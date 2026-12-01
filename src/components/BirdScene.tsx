@@ -26,6 +26,7 @@ export function BirdBackdrop() {
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const flashRef = useRef<HTMLDivElement>(null)
+  const bubblesRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<CozySceneHandle | null>(null)
   const calmMode = useSettings((s) => s.calmMode)
   const place = useSettings((s) => s.place)
@@ -61,6 +62,7 @@ export function BirdBackdrop() {
         const now = latest.current
         const scene = createCozyScene(canvasRef.current, {
           ...now,
+          bubbleLayer: bubblesRef.current ?? undefined,
           onChirp: () => noiseEngine.chirp(),
           onThunder: () => {
             const mix = useSettings.getState().soundMix
@@ -104,6 +106,7 @@ export function BirdBackdrop() {
       <canvas ref={canvasRef} className="backdrop-canvas" data-ready={ready} />
       <div className="backdrop-flash" ref={flashRef} />
       <div className="backdrop-paper" />
+      <div className="bubbles" ref={bubblesRef} />
     </div>
   )
 }

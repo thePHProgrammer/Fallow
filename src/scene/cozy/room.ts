@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { box, group, mesh, painted, toon } from './kit'
 import { WindowView, type Weather } from './fx'
 import type { Ledge } from './bird'
+import type { Cast } from './director'
 import type { TimeOfDay } from '../pixel/outside'
 
 /**
@@ -31,6 +32,16 @@ export interface Place3D {
   /** Point the camera favours on narrow screens (the characters). */
   focus: THREE.Vector3
   update: (s: PlaceState) => void
+  /** The girl and Mochi: tap them, and their speech bubbles. */
+  cast?: Cast
+}
+
+/** A phone lying flat (pink case, dark screen), e.g. on a table. */
+export function tablePhone(parent: THREE.Object3D, pos: [number, number, number], yaw: number): THREE.Group {
+  const g = group(parent, pos, [0, yaw, 0])
+  box(0.1, 0.016, 0.17, '#f2a0b0', [0, 0, 0], g, 0.006)
+  box(0.082, 0.004, 0.145, '#2a2f3a', [0, 0.009, 0], g, 0.002)
+  return g
 }
 
 /** How bright the warm indoor lights should be for the hour and weather. */
