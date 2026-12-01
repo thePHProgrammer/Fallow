@@ -155,3 +155,61 @@ export function vines(parent: THREE.Object3D, from: V3, drop: number, n: number,
   }
   return g
 }
+
+let phoneTex: THREE.CanvasTexture | null = null
+
+/** A cute phone screen: pink header, a cat video, chat bubbles, hearts. */
+export function phoneScreen(): THREE.CanvasTexture {
+  if (phoneTex) return phoneTex
+  phoneTex = painted(128, 224, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h)
+    g.addColorStop(0, '#e9f6ff')
+    g.addColorStop(1, '#ffe9f2')
+    c.fillStyle = g
+    c.fillRect(0, 0, w, h)
+    c.fillStyle = '#ff7aa2'
+    c.fillRect(0, 0, w, 26)
+    c.fillStyle = '#fff'
+    c.beginPath()
+    c.arc(16, 13, 7, 0, Math.PI * 2)
+    c.fill()
+    c.fillRect(30, 9, 50, 8)
+    // "Video": a cat face on a warm card.
+    c.fillStyle = '#ffd9a0'
+    c.fillRect(10, 34, w - 20, 82)
+    c.fillStyle = '#f29b4b'
+    c.beginPath()
+    c.arc(w / 2, 80, 24, 0, Math.PI * 2)
+    c.moveTo(w / 2 - 22, 70)
+    c.lineTo(w / 2 - 16, 46)
+    c.lineTo(w / 2 - 4, 60)
+    c.moveTo(w / 2 + 22, 70)
+    c.lineTo(w / 2 + 16, 46)
+    c.lineTo(w / 2 + 4, 60)
+    c.fill()
+    c.fillStyle = '#3b2420'
+    for (const dx of [-9, 9]) {
+      c.beginPath()
+      c.arc(w / 2 + dx, 78, 3.5, 0, Math.PI * 2)
+      c.fill()
+    }
+    // Chat bubbles.
+    c.fillStyle = '#ffffff'
+    c.fillRect(10, 126, 76, 20)
+    c.fillStyle = '#ff9fbd'
+    c.fillRect(42, 152, 76, 20)
+    c.fillStyle = '#ffffff'
+    c.fillRect(10, 178, 60, 20)
+    // Hearts.
+    c.fillStyle = '#ff4f7f'
+    c.font = 'bold 20px sans-serif'
+    c.fillText('♥', 96, 142)
+    c.fillText('♥', 84, 200)
+  })
+  return phoneTex
+}
+
+/** Unlit textured screen, bright enough to bloom. */
+export function screenMat(intensity = 2.2): THREE.MeshBasicMaterial {
+  return new THREE.MeshBasicMaterial({ map: phoneScreen(), color: new THREE.Color(1, 1, 1).multiplyScalar(intensity), toneMapped: false })
+}

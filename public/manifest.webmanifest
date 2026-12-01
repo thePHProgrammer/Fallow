@@ -1,7 +1,7 @@
 {
   "name": "Fallow",
   "short_name": "Fallow",
-  "description": "A calm, local-first focus app.",
+  "description": "Your cozy focus room: a focus timer, calming sounds and a little lofi room to keep you company.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#faf7f2",

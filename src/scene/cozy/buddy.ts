@@ -8,9 +8,18 @@ import { ball, box, capsule, cyl, glow, group, mesh } from './kit'
  * looks around, and bounces along when the radio plays.
  */
 
+export interface BuddyAct {
+  /** 0..1: paying attention to her (stops idly looking around). */
+  attend: number
+  /** 0..1: talking — the screen mouth chatters and it bounces. */
+  talk: number
+}
+
 export interface Buddy {
   root: THREE.Group
-  update: (t: number, o: { animated: boolean; music: boolean }) => void
+  /** Anchor just above its head (for a speech bubble). */
+  bubble: THREE.Object3D
+  update: (t: number, o: { animated: boolean; music: boolean }, act?: BuddyAct) => void
 }
 
 export function buildBuddy(): Buddy {
@@ -30,6 +39,7 @@ export function buildBuddy(): Buddy {
 
   // TV head.
   const head = group(float, [0, 0.36, 0])
+  const bubble = group(float, [0, 0.72, 0])
   box(0.34, 0.27, 0.27, '#8fb49a', [0, 0, 0], head, 0.08)
   box(0.27, 0.19, 0.02, '#2a2f3a', [0, -0.005, 0.13], head, 0.05)
   const eyes = [-1, 1].map((s) => {
@@ -64,19 +74,24 @@ export function buildBuddy(): Buddy {
   pad.position.y = 0.005
   root.add(pad)
 
-  function update(t: number, o: { animated: boolean; music: boolean }): void {
+  function update(t: number, o: { animated: boolean; music: boolean }, act: BuddyAct = { attend: 0, talk: 0 }): void {
     const T = o.animated ? t : 2
     const beat = o.music && o.animated ? Math.abs(Math.sin(T * Math.PI * (78 / 60))) : 0
-    float.position.y = 0.12 + Math.sin(T * 1.3) * 0.025 + beat * 0.04
-    float.rotation.y = Math.sin(T * 0.35) * 0.5
+    const hop = act.talk * Math.abs(Math.sin(T * 7)) * 0.05
+    float.position.y = 0.12 + Math.sin(T * 1.3) * 0.025 + beat * 0.04 + hop
+    float.rotation.y = Math.sin(T * 0.35) * 0.5 * (1 - act.attend)
     head.rotation.z = o.music ? Math.sin(T * Math.PI * (78 / 60)) * 0.12 : Math.sin(T * 0.6) * 0.05
     head.rotation.x = Math.sin(T * 0.45 + 1) * 0.08
     arms[0].rotation.z = o.music ? -0.3 - beat * 0.6 : -0.1 + Math.sin(T * 1.1) * 0.08
     arms[1].rotation.z = o.music ? 0.3 + beat * 0.6 : 0.1 - Math.sin(T * 1.1 + 1) * 0.08
+    // Waving its little arms while it talks.
+    arms[0].rotation.z -= act.talk * (0.6 + Math.sin(T * 10) * 0.35)
+    arms[1].rotation.z += act.talk * (0.6 + Math.sin(T * 10 + 1) * 0.35)
+    smile.scale.y = 1 + (o.animated ? act.talk * Math.abs(Math.sin(T * 14)) * 1.6 : 0)
     sprout.rotation.z = Math.sin(T * 1.7) * 0.15
     // Blink every few seconds; happy squint while music plays.
     const blink = o.animated && T % 4.2 < 0.12
-    for (const e of eyes) e.scale.y = blink ? 0.2 : o.music ? 0.6 : 1.25
+    for (const e of eyes) e.scale.y = blink ? 0.2 : act.talk > 0.5 ? 0.55 : o.music ? 0.6 : 1.25
     ;(bud.material as THREE.MeshBasicMaterial).color.set('#ffe8a8').multiplyScalar(1.6 + Math.sin(T * 2) * 0.6)
     const s = 1 - (float.position.y - 0.12) * 2
     pad.scale.setScalar(s)
@@ -84,5 +99,5 @@ export function buildBuddy(): Buddy {
   }
 
   update(0, { animated: false, music: false })
-  return { root, update }
+  return { root, bubble, update }
 }
