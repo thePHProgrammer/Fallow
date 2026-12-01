@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { box, group, mesh, painted, toon } from './kit'
+import { box, group, mesh, painted, screenMat, toon } from './kit'
 import { WindowView, type Weather } from './fx'
 import type { Ledge } from './bird'
 import type { Cast } from './director'
@@ -39,8 +39,9 @@ export interface Place3D {
 /** A phone lying flat (pink case, dark screen), e.g. on a table. */
 export function tablePhone(parent: THREE.Object3D, pos: [number, number, number], yaw: number): THREE.Group {
   const g = group(parent, pos, [0, yaw, 0])
-  box(0.1, 0.016, 0.17, '#f2a0b0', [0, 0, 0], g, 0.006)
-  box(0.082, 0.004, 0.145, '#2a2f3a', [0, 0.009, 0], g, 0.002)
+  box(0.17, 0.022, 0.29, '#ff8fb0', [0, 0, 0], g, 0.01)
+  const s = mesh(new THREE.PlaneGeometry(0.145, 0.255), screenMat(1.4), [0, 0.0125, 0], [-Math.PI / 2, 0, 0], g)
+  s.castShadow = false
   return g
 }
 

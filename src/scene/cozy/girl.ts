@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { ball, box, capsule, cyl, glow, group, mesh, toon } from './kit'
+import { ball, box, capsule, cyl, group, mesh, screenMat, toon } from './kit'
 
 /**
  * The girl: chibi proportions, messy bun, cream-and-pink headphones, a
@@ -166,11 +166,17 @@ export function buildGirl(pose: Pose): Girl {
   }
 
   // Her phone (pink case, glowing screen) — shown while she holds it up.
+  // Big and bright so it reads from the overhead camera; it lights her face.
   const phone = group(root)
-  box(0.13, 0.22, 0.02, '#f2a0b0', [0, 0, 0], phone, 0.014)
-  const screen = mesh(new THREE.PlaneGeometry(0.108, 0.19), glow('#bfe3ff', 1.8), [0, 0, 0.0115], [0, 0, 0], phone)
+  box(0.2, 0.34, 0.028, '#ff8fb0', [0, 0, 0], phone, 0.03)
+  const screen = mesh(new THREE.PlaneGeometry(0.17, 0.3), screenMat(1.45), [0, 0, 0.0155], [0, 0, 0], phone)
   screen.castShadow = false
+  // Little camera bump and a charm on the back.
+  ball(0.022, '#fff3c4', [0.05, 0.12, -0.02], phone, [1, 1, 0.5], 8)
   phone.visible = false
+  // Kept in the scene at zero (adding/removing lights recompiles shaders).
+  const phoneLight = new THREE.PointLight('#9fd4ff', 0, 0.7, 2)
+  root.add(phoneLight)
 
   const shoulder = [new THREE.Vector3(), new THREE.Vector3()]
   const elbow = [new THREE.Vector3(), new THREE.Vector3()]
@@ -232,9 +238,9 @@ export function buildGirl(pose: Pose): Girl {
     // Phone: held in both hands in front of her chest, thumb scrolling.
     const scroll = o.animated ? Math.sin(T * 5) * 0.008 : 0
     const py = sit > 0.5 ? 0.36 : 0.34
-    const pz = sit > 0.5 ? 0.46 : 0.3
-    phoneHand[0].set(-0.055, py + scroll, pz)
-    phoneHand[1].set(0.055, py, pz)
+    const pz = sit > 0.5 ? 0.5 : 0.34
+    phoneHand[0].set(-0.1, py + scroll, pz)
+    phoneHand[1].set(0.1, py, pz)
     phoneElbow[0].set(-0.22, 0.22, 0.14)
     phoneElbow[1].set(0.22, 0.22, 0.14)
 
@@ -281,12 +287,14 @@ export function buildGirl(pose: Pose): Girl {
     noodles.visible = pose === 'eat' && lift > 0.25
 
     phone.visible = act.phone > 0.4
+    phoneLight.intensity = phone.visible ? act.phone * 0.35 : 0
+    phoneLight.position.set(0, 0.5, 0.62)
     if (phone.visible) {
       phone.position.addVectors(hand[0], hand[1]).multiplyScalar(0.5)
-      phone.position.y += 0.05
-      phone.position.z += 0.01
+      phone.position.y += 0.06
+      phone.position.z += 0.02
       // Screen tilted up and back, toward her face.
-      phone.rotation.set(-2.0, 0, 0)
+      phone.rotation.set(-1.85, 0, 0)
     }
     for (const e of eyes) e.scale.y = 1
   }
