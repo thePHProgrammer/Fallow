@@ -36,6 +36,17 @@ Land left fallow recovers. So does attention.
 - **Feed the bird.** Each completed focus block earns seeds; feed them and
   they drop onto the ledge, the bird hops over and pecks them up, a heart
   floats up and it chirps. Tap the bird and it hops too. It never gets hungry or leaves.
+- **The girl and Mochi have a little life.** Every so often she puts her
+  pencil down: she gets up and walks over to Mochi for a chat, chats from
+  her seat, or picks up her phone and scrolls. Mochi turns to her and
+  answers. Lines pop up as speech bubbles (some change with the weather,
+  the hour and the radio). Tap either of them to start a chat. Calm Mode
+  and reduced motion keep her seated and quiet.
+- **Easy to find your way around.** The logo and name sit in the top
+  corner. The menu at the bottom uses plain words — Timer, Sounds, To-Do,
+  Habits, Diary, Garden, Settings, Help — on colourful, bouncy buttons, and
+  every panel says in one sentence what it's for. First-time visitors get
+  a short welcome guide (the Help button or the logo brings it back).
 - **A live wallpaper.** The scene fills the whole screen — no tabs, no
   panels. Only a quiet clock sits in a corner (it becomes the countdown while
   a focus block runs). Move the mouse or tap and a small dock fades in:

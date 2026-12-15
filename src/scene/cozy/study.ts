@@ -3,7 +3,8 @@ import { ball, box, capsule, cyl, foliage, glow, group, mesh, painted, toon, vin
 import { FairyLights, Motes, Steam } from './fx'
 import { buildGirl } from './girl'
 import { buildBuddy } from './buddy'
-import { HALF, books, planks, shell, stripes, warmth, type Place3D } from './room'
+import { HALF, books, planks, shell, stripes, tablePhone, warmth, type Place3D } from './room'
+import { Director } from './director'
 
 /**
  * The study nook: a kotatsu (low quilted table) under a big window. The
@@ -264,6 +265,19 @@ export function buildStudy(): Place3D {
   buddy.root.scale.setScalar(1.25)
   root.add(buddy.root)
 
+  // Now and then she gets up to chat with Mochi, or checks her phone.
+  const phone = tablePhone(root, [kx - 0.5, 0.458, kz + 0.42], 0.4)
+  const director = new Director({
+    girl,
+    buddy,
+    seat: girl.root.position.clone(),
+    seatYaw: girl.root.rotation.y,
+    floorY: 0.01,
+    path: [new THREE.Vector3(-1.8, 0, 0.6), new THREE.Vector3(-0.5, 0, 0.85)],
+    tablePhone: phone,
+    buddyYaw: buddy.root.rotation.y,
+  })
+
   const motes = new Motes(new THREE.Vector3(-0.9, 1.1, -0.4), new THREE.Vector3(2.2, 1.8, 2.2), 70)
   root.add(motes.points)
 
@@ -276,6 +290,7 @@ export function buildStudy(): Place3D {
     ledge: sill,
     target: new THREE.Vector3(-0.1, 1.0, -0.2),
     focus: new THREE.Vector3(-1.1, 1.0, -0.4),
+    cast: director,
     update(s) {
       const T = s.animated ? s.t : 4
       const w = warmth(s.weather)
@@ -285,8 +300,7 @@ export function buildStudy(): Place3D {
       const night = s.weather.tod === 'night'
       window.color.set(s.weather.view === 'storm' ? '#8a9cc8' : night ? '#7d8fd8' : s.weather.tod === 'dusk' ? '#ffb48a' : '#fff2dc')
       window.intensity = (night ? 0.7 : 1.1) + s.weather.flash * 6
-      girl.update(T, s)
-      buddy.update(T, s)
+      director.update(T, s)
       steam.update(T)
       fairy1.update(T, s.animated)
       fairy2.update(T, s.animated)

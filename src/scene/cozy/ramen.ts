@@ -3,7 +3,8 @@ import { ball, box, capsule, cyl, glow, group, mesh, painted, toon } from './kit
 import { FairyLights, Motes, Steam } from './fx'
 import { buildGirl } from './girl'
 import { buildBuddy } from './buddy'
-import { HALF, shell, warmth, type Place3D } from './room'
+import { HALF, shell, warmth, type Place3D, tablePhone } from './room'
+import { Director } from './director'
 
 /**
  * The ramen shop: a little wooden counter bar. The chef stirs a big
@@ -302,6 +303,17 @@ export function buildRamen(): Place3D {
   buddy.root.scale.setScalar(1.25)
   root.add(buddy.root)
 
+  // She checks her phone now and then, and chats with Mochi from her stool.
+  const phone = tablePhone(root, [bowlPos.x - 0.34, 1.008, bowlPos.z + 0.05], -0.5)
+  const director = new Director({
+    girl,
+    buddy,
+    seat: girl.root.position.clone(),
+    seatYaw: girl.root.rotation.y,
+    tablePhone: phone,
+    buddyYaw: buddy.root.rotation.y,
+  })
+
   const motes = new Motes(new THREE.Vector3(-0.3, 1.6, -0.6), new THREE.Vector3(3.4, 1.8, 2.0), 50)
   root.add(motes.points)
   const window = new THREE.PointLight('#a8c4ff', 0.6, 4, 1.5)
@@ -316,6 +328,7 @@ export function buildRamen(): Place3D {
     },
     target: new THREE.Vector3(-0.15, 1.0, -0.35),
     focus: new THREE.Vector3(-0.2, 1.2, -0.6),
+    cast: director,
     update(s) {
       const T = s.animated ? s.t : 4
       const w = warmth(s.weather)
@@ -334,8 +347,7 @@ export function buildRamen(): Place3D {
       chef.head.rotation.z = Math.sin(T * 0.7) * 0.06
       chef.head.rotation.x = 0.15 + (s.music ? Math.max(0, Math.sin(T * Math.PI * 2 * (78 / 60))) ** 3 * 0.05 : 0)
       cat.paw.rotation.x = -0.4 + Math.sin(T * 3) * 0.5
-      girl.update(T, s)
-      buddy.update(T, s)
+      director.update(T, s)
       for (const st of potSteam) st.update(T)
       bigSteam.update(T + 0.5)
       bowlSteam.update(T)
