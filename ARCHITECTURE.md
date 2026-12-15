@@ -13,6 +13,7 @@ used.
 | State | Zustand + `persist` middleware | Tiny, no boilerplate; persists to localStorage |
 | Audio | Web Audio API, procedural | Zero audio assets, tiny bundle |
 | Drag & drop | dnd-kit (Phase 3) | Accessible, headless |
+| Async & timelines | Effect | Interruptible fibers for the radio lookup/tuning and the girl & Mochi timeline; timeouts, retries and cleanup without hand-rolled counters |
 | Backend | **None for v1** | Single-user, local-first, private, offline |
 
 Data lives on the device. A backend (optional Supabase, never hand-rolled AWS)
@@ -161,7 +162,17 @@ girl breathes and nods along when the radio plays.
 The lofi radio is the one deliberate exception to "works offline": an
 opt-in `<audio>` stream that never autoplays and is never cached. Stations
 come from the Radio Browser directory at play time (stream URLs rot) with
-hard-coded fallbacks; each failure moves to the next station exactly once.
+hard-coded fallbacks. It's written with Effect: the directory request has a
+4 s timeout and one retry and falls back to an empty list; tuning is one
+fiber that tries stations in turn (each with a 12 s timeout) until one
+plays. Stop and "Next station" interrupt that fiber, which removes its
+listeners and aborts the pending request.
+
+The girl's little life (walks to Mochi, chats, phone breaks) is also an
+Effect fiber (`cozy/director.ts`). Each step waits on rendered frames, so
+it runs on scene time and pauses with the scene. Tapping her interrupts
+the idle wait and starts a chat; Calm Mode interrupts the fiber and sits
+her back down.
 
 ## Data model
 
@@ -202,7 +213,8 @@ src/
     cozy/room.ts        cut-away room shell with a window; shared place types
     cozy/fx.ts          window view, steam, dust motes, fairy lights
     cozy/world.ts       sea, stilts, lighthouse, boat, rain, clouds, lightning
-    cozy/girl.ts        the girl: chibi rig, write and eat poses
+    cozy/girl.ts        the girl: chibi rig, write/eat, stand, walk, phone, talk
+    cozy/director.ts    her routine with Mochi as an Effect fiber; speech lines
     cozy/bird.ts        the bird: hops, pecks seeds, hearts
     cozy/buddy.ts       Mochi, the little helper robot
     cozy/study.ts       the study (kotatsu nook)

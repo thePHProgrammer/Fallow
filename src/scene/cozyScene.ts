@@ -452,6 +452,7 @@ export function createCozyScene(canvas: HTMLCanvasElement, opts: CozySceneOption
       composer.dispose()
       renderer.dispose()
       for (const el of bubbleEls.values()) el.remove()
+      for (const p of Object.values(built)) p?.cast?.dispose()
     },
   }
 }
